@@ -1,0 +1,86 @@
+@import 'tailwindcss';
+
+:root {
+  --desktop-bg-1: #1a3a5c;
+  --desktop-bg-2: #2d5a7b;
+  --desktop-bg-3: #3d7ea6;
+  --accent: #0b6bcb;
+  --accent-soft: #e8f1fb;
+  --surface: #f7f8fa;
+  --surface-elevated: #ffffff;
+  --border: #d8dee6;
+  --text: #1b2430;
+  --text-muted: #5b6573;
+  --taskbar: rgba(22, 32, 45, 0.82);
+  --danger: #c0392b;
+  --success: #1f7a4d;
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-serif: 'IBM Plex Serif', Georgia, serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--text);
+  background: #0f1720;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input {
+  font-family: inherit;
+}
+
+.ProseMirror {
+  outline: none;
+  min-height: 620px;
+}
+
+.ProseMirror p {
+  margin: 0 0 0.75em;
+}
+
+.ProseMirror h1 {
+  font-size: 1.75rem;
+  font-weight: 600;
+  margin: 0 0 0.6em;
+  line-height: 1.25;
+}
+
+.ProseMirror h2 {
+  font-size: 1.35rem;
+  font-weight: 600;
+  margin: 1.1em 0 0.5em;
+  line-height: 1.3;
+}
+
+.ProseMirror h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 1em 0 0.4em;
+}
+
+.ProseMirror ul,
+.ProseMirror ol {
+  padding-left: 1.4em;
+  margin: 0 0 0.75em;
+}
+
+.ProseMirror li {
+  margin: 0.2em 0;
+}
+
+.ProseMirror s {
+  text-decoration: line-through;
+}
