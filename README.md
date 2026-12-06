@@ -72,6 +72,10 @@ src/
 - Desktop-first; not optimized as a mobile product
 - Mail / Chat / Spreadsheet / AI Assistant are placeholders only
 
+## Cursor skills
+
+Local Cursor can discover [unslop](.cursor/skills/unslop) at `.cursor/skills/unslop` (CC BY 4.0; Damir Sokolovsky / https://github.com/heydamir/unslop).
+
 ## Future Django integration
 
 Document I/O is isolated in `src/services/documentService.ts`. A later Django + PostgreSQL backend can replace these localStorage helpers with `fetch`/API calls without rewriting the desktop, editor, or file manager UI.
