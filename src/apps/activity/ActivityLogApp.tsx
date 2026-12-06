@@ -1,15 +1,15 @@
 import { useEffect, useRef } from 'react'
 import { useActivityLog } from '../../hooks/useDemoStore'
-import { formatDateTime } from '../../lib/windows'
+import { formatDateTime, pluralPl } from '../../lib/windows'
 import { logActivity } from '../../services/documentService'
 
 const TYPE_LABELS: Record<string, string> = {
-  open_app: 'Open app',
-  open_document: 'Open document',
-  create_document: 'Create document',
-  save_document: 'Save document',
-  rename_document: 'Rename document',
-  reset_demo: 'Reset demo',
+  open_app: 'Otwarcie aplikacji',
+  open_document: 'Otwarcie dokumentu',
+  create_document: 'Utworzenie dokumentu',
+  save_document: 'Zapis dokumentu',
+  rename_document: 'Zmiana nazwy',
+  reset_demo: 'Resetowanie demo',
 }
 
 export function ActivityLogApp() {
@@ -17,10 +17,10 @@ export function ActivityLogApp() {
 
   const loggedOpenRef = useRef(false)
   useEffect(() => {
-    document.title = 'Activity Log — AI Manager Challenge'
+    document.title = 'Dziennik aktywności — AI Manager Challenge'
     if (loggedOpenRef.current) return
     loggedOpenRef.current = true
-    logActivity('open_app', 'Opened Activity Log')
+    logActivity('open_app', 'Otwarto: Dziennik')
   }, [])
 
   return (
@@ -28,13 +28,15 @@ export function ActivityLogApp() {
       <div className="mx-auto max-w-3xl">
         <div className="mb-6 flex items-baseline justify-between gap-4">
           <div>
-            <h1 className="text-xl font-medium">Activity Log</h1>
+            <h1 className="text-xl font-medium">Dziennik aktywności</h1>
             <p className="mt-1 text-sm text-[var(--text-secondary)]">
-              Apps opened and documents created, renamed or saved, across every window
+              Otwarte aplikacje oraz utworzone, przemianowane lub zapisane dokumenty
+              we wszystkich oknach
             </p>
           </div>
           <span className="shrink-0 font-mono text-xs text-[var(--text-muted)] tabular-nums">
-            {events.length} {events.length === 1 ? 'event' : 'events'}
+            {events.length}{' '}
+            {pluralPl(events.length, 'zdarzenie', 'zdarzenia', 'zdarzeń')}
           </span>
         </div>
 
@@ -42,9 +44,9 @@ export function ActivityLogApp() {
           <table className="w-full text-left text-sm">
             <thead className="text-xs text-[var(--text-muted)]">
               <tr className="h-10">
-                <th className="w-44 px-4 font-normal">Time</th>
-                <th className="w-40 px-4 font-normal">Type</th>
-                <th className="px-4 font-normal">Details</th>
+                <th className="w-44 px-4 font-normal">Czas</th>
+                <th className="w-40 px-4 font-normal">Typ</th>
+                <th className="px-4 font-normal">Szczegóły</th>
               </tr>
             </thead>
             <tbody>
@@ -65,7 +67,8 @@ export function ActivityLogApp() {
                     colSpan={3}
                     className="px-4 py-12 text-center text-[var(--text-muted)]"
                   >
-                    No activity yet. Open an app or edit a document and it shows up here.
+                    Brak aktywności. Otwórz aplikację lub edytuj dokument, a
+                    zdarzenie pojawi się tutaj.
                   </td>
                 </tr>
               ) : null}

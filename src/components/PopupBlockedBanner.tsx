@@ -30,12 +30,12 @@ export function PopupBlockedBanner({ open, onClose }: PopupBlockedBannerProps) {
         onClick={(e) => e.stopPropagation()}
       >
         <h2 id="popup-blocked-title" className="text-base font-medium">
-          Pop-up blocked
+          Wyskakujące okno zablokowane
         </h2>
         <p className="mt-2 text-sm leading-5 text-[var(--text-secondary)]">
-          Your browser blocked the new window. Allow pop-ups for this site, then
-          click the app again. If it opens as a tab instead of a window, that
-          works too.
+          Przeglądarka zablokowała nowe okno. Zezwól na wyskakujące okna dla
+          tej strony, a następnie kliknij aplikację ponownie. Jeśli otworzy się
+          jako karta zamiast okna, to też jest w porządku.
         </p>
         <div className="mt-5 flex justify-end">
           <button
@@ -44,7 +44,7 @@ export function PopupBlockedBanner({ open, onClose }: PopupBlockedBannerProps) {
             onClick={onClose}
             className="h-9 rounded-lg bg-[var(--accent)] px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-[var(--accent-hover)]"
           >
-            Got it
+            Rozumiem
           </button>
         </div>
       </div>

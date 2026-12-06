@@ -58,7 +58,7 @@ function StatusReportCard({ onOpen }: { onOpen: () => void }) {
       className="group block w-full rounded-xl bg-[var(--paper)] p-6 text-left text-[var(--text)] shadow-[0_1px_2px_rgba(0,0,0,0.3),0_16px_40px_rgba(0,0,0,0.35)] transition-transform duration-150 ease-[var(--ease)] active:scale-[0.99]"
     >
       <div className="flex items-center justify-between font-mono text-xs text-[var(--text-muted)]">
-        <span>Reports</span>
+        <span>Raporty</span>
         <span className="tabular-nums">{formatDateTime(doc.updatedAt)}</span>
       </div>
 
@@ -73,7 +73,7 @@ function StatusReportCard({ onOpen }: { onOpen: () => void }) {
         <span className="text-[32px] leading-none font-medium tabular-nums">
           {s.completion}%
         </span>
-        <span className="text-sm text-[var(--text-secondary)]">complete</span>
+        <span className="text-sm text-[var(--text-secondary)]">ukończone</span>
       </div>
       <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[var(--raised)]">
         <div
@@ -84,21 +84,21 @@ function StatusReportCard({ onOpen }: { onOpen: () => void }) {
 
       <dl className="mt-6 grid grid-cols-3 gap-4 border-t border-[var(--border)] pt-4 text-sm">
         <div>
-          <dt className="text-xs text-[var(--text-muted)]">Release</dt>
+          <dt className="text-xs text-[var(--text-muted)]">Wydanie</dt>
           <dd className="mt-1 font-medium tabular-nums">{s.release}</dd>
         </div>
         <div>
-          <dt className="text-xs text-[var(--text-muted)]">Widgets</dt>
+          <dt className="text-xs text-[var(--text-muted)]">Widgety</dt>
           <dd className="mt-1 font-medium tabular-nums">{s.widgets}</dd>
         </div>
         <div>
-          <dt className="text-xs text-[var(--text-muted)]">Open risks</dt>
+          <dt className="text-xs text-[var(--text-muted)]">Otwarte ryzyka</dt>
           <dd className="mt-1 font-medium tabular-nums">{s.openRisks}</dd>
         </div>
       </dl>
 
       <div className="mt-6 flex items-center gap-1 text-sm font-medium text-[var(--accent)]">
-        Open report
+        Otwórz raport
         <ArrowUpRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" strokeWidth={1.5} />
       </div>
     </button>
@@ -114,7 +114,7 @@ export function DesktopApp() {
   const [resetToast, setResetToast] = useState(false)
 
   useEffect(() => {
-    document.title = 'AI Manager Challenge — Desktop'
+    document.title = 'AI Manager Challenge — Pulpit'
     const id = window.setInterval(() => setNow(new Date()), 1000)
     return () => window.clearInterval(id)
   }, [])
@@ -127,7 +127,7 @@ export function DesktopApp() {
       setPopupBlocked(true)
       return
     }
-    logActivity('open_app', `Opened ${label}`)
+    logActivity('open_app', `Otwarto: ${label}`)
   }
 
   const handleReset = () => {
@@ -143,7 +143,7 @@ export function DesktopApp() {
         <div>
           <p className="text-lg leading-none font-medium">AI Manager Challenge</p>
           <p className="mt-2 text-sm text-[var(--desk-text-secondary)]">
-            Project manager workspace · Northwind Analytics
+            Przestrzeń pracy managera · Solution
           </p>
         </div>
         <span className="font-mono text-xs text-[var(--desk-text-muted)]">Demo</span>
@@ -152,25 +152,25 @@ export function DesktopApp() {
       <main className="animate-enter grid flex-1 content-start gap-12 px-6 py-10 md:grid-cols-[1fr_minmax(320px,380px)] md:px-8 lg:gap-16">
         <div className="space-y-8">
           <section>
-            <h2 className="mb-2 px-2 text-xs text-[var(--desk-text-muted)]">Apps</h2>
+            <h2 className="mb-2 px-2 text-xs text-[var(--desk-text-muted)]">Aplikacje</h2>
             <div className="flex flex-wrap gap-2">
               <DesktopIcon
-                label="Documents"
+                label="Dokumenty"
                 onClick={() =>
-                  openWindow('/docs/doc-project-status', 'docs', 'Documents')
+                  openWindow('/docs/doc-project-status', 'docs', 'Dokumenty')
                 }
               >
                 <FileText {...iconProps} />
               </DesktopIcon>
               <DesktopIcon
-                label="File Manager"
-                onClick={() => openWindow('/files', 'files', 'File Manager')}
+                label="Pliki"
+                onClick={() => openWindow('/files', 'files', 'Pliki')}
               >
                 <FolderOpen {...iconProps} />
               </DesktopIcon>
               <DesktopIcon
-                label="Activity Log"
-                onClick={() => openWindow('/activity', 'activity', 'Activity Log')}
+                label="Dziennik"
+                onClick={() => openWindow('/activity', 'activity', 'Dziennik Aktywności')}
               >
                 <History {...iconProps} />
               </DesktopIcon>
@@ -178,18 +178,18 @@ export function DesktopApp() {
           </section>
 
           <section>
-            <h2 className="mb-2 px-2 text-xs text-[var(--desk-text-muted)]">Coming soon</h2>
+            <h2 className="mb-2 px-2 text-xs text-[var(--desk-text-muted)]">Wkrótce</h2>
             <div className="flex flex-wrap gap-2">
-              <DesktopIcon label="Mail" disabled>
+              <DesktopIcon label="Poczta" disabled>
                 <Mail {...iconProps} />
               </DesktopIcon>
-              <DesktopIcon label="Chat" disabled>
+              <DesktopIcon label="Czat" disabled>
                 <MessageSquare {...iconProps} />
               </DesktopIcon>
-              <DesktopIcon label="Spreadsheet" disabled>
+              <DesktopIcon label="Arkusz" disabled>
                 <FileSpreadsheet {...iconProps} />
               </DesktopIcon>
-              <DesktopIcon label="AI Assistant" disabled>
+              <DesktopIcon label="Asystent AI" disabled>
                 <Bot {...iconProps} />
               </DesktopIcon>
             </div>
@@ -197,13 +197,13 @@ export function DesktopApp() {
         </div>
 
         <aside className="max-w-[420px]">
-          <h2 className="mb-3 text-xs text-[var(--desk-text-muted)]">Latest report</h2>
+          <h2 className="mb-3 text-xs text-[var(--desk-text-muted)]">Ostatni raport</h2>
           <StatusReportCard
             onOpen={() =>
               openWindow(
                 `/docs/${statusReportSummary.documentId}`,
                 'docs',
-                'Documents',
+                'Dokumenty',
               )
             }
           />
@@ -215,7 +215,7 @@ export function DesktopApp() {
           role="status"
           className="animate-enter absolute bottom-16 left-1/2 z-20 -translate-x-1/2 rounded-lg border border-[var(--desk-border)] bg-[var(--desk-raised)] px-4 py-2 text-sm text-[var(--desk-text)]"
         >
-          Demo data restored
+          Przywrócono demo do stanu początkowego
         </div>
       ) : null}
 
@@ -226,7 +226,9 @@ export function DesktopApp() {
           </div>
           <div className="leading-4">
             <div className="text-[13px]">Alex Rivera</div>
-            <div className="text-xs text-[var(--desk-text-muted)]">Project manager · demo user</div>
+            <div className="text-xs text-[var(--desk-text-muted)]">
+              Kierownik projektu · użytkownik demo
+            </div>
           </div>
         </div>
 
@@ -237,7 +239,7 @@ export function DesktopApp() {
             className="inline-flex h-8 items-center gap-2 rounded-lg px-3 text-[13px] text-[var(--desk-text-secondary)] transition-colors duration-150 hover:bg-[var(--desk-raised)] hover:text-[var(--desk-text)]"
           >
             <RotateCcw className="h-4 w-4" strokeWidth={1.5} />
-            Reset demo
+            Resetuj demo
           </button>
           <div className="text-right font-mono leading-4 tabular-nums">
             <div className="text-[13px]">{clock.time}</div>
@@ -252,9 +254,9 @@ export function DesktopApp() {
       />
       <ConfirmDialog
         open={confirmReset}
-        title="Reset demo data?"
-        message="This restores the original seed documents and removes any documents you created. This cannot be undone."
-        confirmLabel="Reset demo"
+        title="Zresetować dane demo?"
+        message="Przywróci to oryginalne dokumenty startowe i usunie wszystkie utworzone przez Ciebie. Tej operacji nie można cofnąć."
+        confirmLabel="Resetuj demo"
         onCancel={() => setConfirmReset(false)}
         onConfirm={handleReset}
       />

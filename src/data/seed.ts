@@ -1,13 +1,13 @@
 import type { DemoStore, DocumentRecord, Folder } from '../types'
 
-export const STORE_VERSION = 1
+export const STORE_VERSION = 2
 export const STORAGE_KEY = 'ai-manager-challenge:demo-store'
 export const ACTIVITY_KEY = 'ai-manager-challenge:activity-log'
 
 export const folders: Folder[] = [
-  { id: 'project-management', name: 'Project Management' },
-  { id: 'team-management', name: 'Team Management' },
-  { id: 'reports', name: 'Reports' },
+  { id: 'project-management', name: 'Zarządzanie projektem' },
+  { id: 'team-management', name: 'Zarządzanie zespołem' },
+  { id: 'reports', name: 'Raporty' },
 ]
 
 const now = '2026-03-10T09:30:00.000Z'
@@ -17,7 +17,7 @@ const mid = '2026-03-09T11:00:00.000Z'
 export const seedDocuments: DocumentRecord[] = [
   {
     id: 'doc-project-status',
-    title: 'Project Status Report',
+    title: 'Raport statusu projektu',
     folderId: 'reports',
     createdAt: earlier,
     updatedAt: now,
@@ -27,40 +27,40 @@ export const seedDocuments: DocumentRecord[] = [
         {
           type: 'heading',
           attrs: { level: 1 },
-          content: [{ type: 'text', text: 'Project Status Report' }],
+          content: [{ type: 'text', text: 'Raport statusu projektu' }],
         },
         {
           type: 'paragraph',
           content: [
             {
               type: 'text',
-              text: 'Prepared by: Alex Rivera, Project Manager · Northwind Analytics · Sprint 14',
+              text: 'Przygotował: Alex Rivera, kierownik projektu · Northwind Analytics · Sprint 14',
             },
           ],
         },
         {
           type: 'heading',
           attrs: { level: 2 },
-          content: [{ type: 'text', text: 'Current status' }],
+          content: [{ type: 'text', text: 'Bieżący status' }],
         },
         {
           type: 'paragraph',
           content: [
             {
               type: 'text',
-              text: 'The Customer Insights Portal remains ',
+              text: 'Portal Customer Insights pozostaje ',
             },
-            { type: 'text', marks: [{ type: 'bold' }], text: 'on track' },
+            { type: 'text', marks: [{ type: 'bold' }], text: 'na dobrej drodze' },
             {
               type: 'text',
-              text: ' for the April 18 release. Overall completion is estimated at 72%. Design and backend API work are ahead of schedule; frontend polish and QA automation need attention this week.',
+              text: ' do wydania 18 kwietnia. Ogólne ukończenie szacowane na 72%. Prace projektowe i API backendu wyprzedzają harmonogram; w tym tygodniu wymagają uwagi dopracowanie frontendu oraz automatyzacja QA.',
             },
           ],
         },
         {
           type: 'heading',
           attrs: { level: 2 },
-          content: [{ type: 'text', text: 'Schedule highlights' }],
+          content: [{ type: 'text', text: 'Harmonogram' }],
         },
         {
           type: 'bulletList',
@@ -73,7 +73,7 @@ export const seedDocuments: DocumentRecord[] = [
                   content: [
                     {
                       type: 'text',
-                      text: 'API contract freeze completed on March 6.',
+                      text: 'Zamrożenie kontraktu API zakończone 6 marca.',
                     },
                   ],
                 },
@@ -87,7 +87,7 @@ export const seedDocuments: DocumentRecord[] = [
                   content: [
                     {
                       type: 'text',
-                      text: 'Dashboard UI review scheduled for March 12.',
+                      text: 'Przegląd UI dashboardu zaplanowany na 12 marca.',
                     },
                   ],
                 },
@@ -101,7 +101,7 @@ export const seedDocuments: DocumentRecord[] = [
                   content: [
                     {
                       type: 'text',
-                      text: 'UAT window: March 31 – April 8.',
+                      text: 'Okno UAT: 31 marca – 8 kwietnia.',
                     },
                   ],
                 },
@@ -112,7 +112,7 @@ export const seedDocuments: DocumentRecord[] = [
         {
           type: 'heading',
           attrs: { level: 2 },
-          content: [{ type: 'text', text: 'Progress' }],
+          content: [{ type: 'text', text: 'Postęp' }],
         },
         {
           type: 'orderedList',
@@ -125,7 +125,7 @@ export const seedDocuments: DocumentRecord[] = [
                   content: [
                     {
                       type: 'text',
-                      text: 'Authentication and role-based access: done.',
+                      text: 'Uwierzytelnianie i dostęp oparty na rolach: gotowe.',
                     },
                   ],
                 },
@@ -139,7 +139,7 @@ export const seedDocuments: DocumentRecord[] = [
                   content: [
                     {
                       type: 'text',
-                      text: 'Insights widgets: 5 of 7 complete.',
+                      text: 'Widgety Insights: 5 z 7 gotowych.',
                     },
                   ],
                 },
@@ -153,7 +153,7 @@ export const seedDocuments: DocumentRecord[] = [
                   content: [
                     {
                       type: 'text',
-                      text: 'Export to CSV: in progress.',
+                      text: 'Eksport do CSV: w toku.',
                     },
                   ],
                 },
@@ -164,7 +164,7 @@ export const seedDocuments: DocumentRecord[] = [
         {
           type: 'heading',
           attrs: { level: 2 },
-          content: [{ type: 'text', text: 'Identified risks' }],
+          content: [{ type: 'text', text: 'Zidentyfikowane ryzyka' }],
         },
         {
           type: 'bulletList',
@@ -178,11 +178,11 @@ export const seedDocuments: DocumentRecord[] = [
                     {
                       type: 'text',
                       marks: [{ type: 'bold' }],
-                      text: 'Vendor delay: ',
+                      text: 'Opóźnienie dostawcy: ',
                     },
                     {
                       type: 'text',
-                      text: 'charting library license renewal may slip by 3 days.',
+                      text: 'odnowienie licencji biblioteki wykresów może się przesunąć o 3 dni.',
                     },
                   ],
                 },
@@ -197,11 +197,11 @@ export const seedDocuments: DocumentRecord[] = [
                     {
                       type: 'text',
                       marks: [{ type: 'bold' }],
-                      text: 'Capacity: ',
+                      text: 'Pojemność: ',
                     },
                     {
                       type: 'text',
-                      text: 'one frontend engineer on PTO next week.',
+                      text: 'jeden inżynier frontendu na urlopie w przyszłym tygodniu.',
                     },
                   ],
                 },
@@ -214,7 +214,7 @@ export const seedDocuments: DocumentRecord[] = [
   },
   {
     id: 'doc-meeting-notes',
-    title: 'Meeting Notes',
+    title: 'Notatki ze spotkania',
     folderId: 'project-management',
     createdAt: mid,
     updatedAt: mid,
@@ -224,21 +224,21 @@ export const seedDocuments: DocumentRecord[] = [
         {
           type: 'heading',
           attrs: { level: 1 },
-          content: [{ type: 'text', text: 'Weekly Team Sync — Meeting Notes' }],
+          content: [{ type: 'text', text: 'Cotygodniowy sync zespołu — notatki' }],
         },
         {
           type: 'paragraph',
           content: [
             {
               type: 'text',
-              text: 'Date: March 9, 2026 · Attendees: Alex Rivera, Priya Shah, Jordan Lee, Sam Okonkwo',
+              text: 'Data: 9 marca 2026 · Uczestnicy: Alex Rivera, Priya Shah, Jordan Lee, Sam Okonkwo',
             },
           ],
         },
         {
           type: 'heading',
           attrs: { level: 2 },
-          content: [{ type: 'text', text: 'Key decisions' }],
+          content: [{ type: 'text', text: 'Kluczowe decyzje' }],
         },
         {
           type: 'bulletList',
@@ -251,7 +251,7 @@ export const seedDocuments: DocumentRecord[] = [
                   content: [
                     {
                       type: 'text',
-                      text: 'Adopt blue/green deployment for the April release.',
+                      text: 'Przyjąć wdrożenie blue/green na wydanie kwietniowe.',
                     },
                   ],
                 },
@@ -265,7 +265,7 @@ export const seedDocuments: DocumentRecord[] = [
                   content: [
                     {
                       type: 'text',
-                      text: 'Freeze new feature requests until after UAT.',
+                      text: 'Zamrozić nowe prośby o funkcje do czasu po UAT.',
                     },
                   ],
                 },
@@ -279,7 +279,7 @@ export const seedDocuments: DocumentRecord[] = [
                   content: [
                     {
                       type: 'text',
-                      text: 'Move standup to 09:15 to align with Berlin and Warsaw hours.',
+                      text: 'Przenieść standup na 09:15, by dopasować się do godzin Berlina i Warszawy.',
                     },
                   ],
                 },
@@ -290,7 +290,7 @@ export const seedDocuments: DocumentRecord[] = [
         {
           type: 'heading',
           attrs: { level: 2 },
-          content: [{ type: 'text', text: 'Action items' }],
+          content: [{ type: 'text', text: 'Zadania' }],
         },
         {
           type: 'orderedList',
@@ -308,7 +308,7 @@ export const seedDocuments: DocumentRecord[] = [
                     },
                     {
                       type: 'text',
-                      text: ' — finalize API error catalog by March 11.',
+                      text: ' — sfinalizować katalog błędów API do 11 marca.',
                     },
                   ],
                 },
@@ -327,7 +327,7 @@ export const seedDocuments: DocumentRecord[] = [
                     },
                     {
                       type: 'text',
-                      text: ' — prepare dashboard walkthrough slides.',
+                      text: ' — przygotować slajdy do przeglądu dashboardu.',
                     },
                   ],
                 },
@@ -346,7 +346,7 @@ export const seedDocuments: DocumentRecord[] = [
                     },
                     {
                       type: 'text',
-                      text: ' — draft load-test plan before March 14.',
+                      text: ' — przygotować plan testów obciążeniowych przed 14 marca.',
                     },
                   ],
                 },
@@ -357,14 +357,14 @@ export const seedDocuments: DocumentRecord[] = [
         {
           type: 'heading',
           attrs: { level: 2 },
-          content: [{ type: 'text', text: 'Deadlines' }],
+          content: [{ type: 'text', text: 'Terminy' }],
         },
         {
           type: 'paragraph',
           content: [
             {
               type: 'text',
-              text: 'Next checkpoint: March 16. Release readiness review: April 10.',
+              text: 'Następny punkt kontrolny: 16 marca. Przegląd gotowości wydania: 10 kwietnia.',
             },
           ],
         },
@@ -373,7 +373,7 @@ export const seedDocuments: DocumentRecord[] = [
   },
   {
     id: 'doc-team-responsibilities',
-    title: 'Team Responsibilities',
+    title: 'Obowiązki zespołu',
     folderId: 'team-management',
     createdAt: earlier,
     updatedAt: earlier,
@@ -383,21 +383,21 @@ export const seedDocuments: DocumentRecord[] = [
         {
           type: 'heading',
           attrs: { level: 1 },
-          content: [{ type: 'text', text: 'Team Responsibilities' }],
+          content: [{ type: 'text', text: 'Obowiązki zespołu' }],
         },
         {
           type: 'paragraph',
           content: [
             {
               type: 'text',
-              text: 'Northwind Analytics — Customer Insights Portal delivery team.',
+              text: 'Northwind Analytics — zespół dostarczający Customer Insights Portal.',
             },
           ],
         },
         {
           type: 'heading',
           attrs: { level: 2 },
-          content: [{ type: 'text', text: 'Alex Rivera — Project Manager' }],
+          content: [{ type: 'text', text: 'Alex Rivera — kierownik projektu' }],
         },
         {
           type: 'bulletList',
@@ -410,7 +410,7 @@ export const seedDocuments: DocumentRecord[] = [
                   content: [
                     {
                       type: 'text',
-                      text: 'Owns delivery timeline, stakeholder updates, and risk register.',
+                      text: 'Odpowiada za harmonogram dostawy, aktualizacje dla interesariuszy i rejestr ryzyk.',
                     },
                   ],
                 },
@@ -424,7 +424,7 @@ export const seedDocuments: DocumentRecord[] = [
                   content: [
                     {
                       type: 'text',
-                      text: 'Facilitates weekly sync and release readiness reviews.',
+                      text: 'Prowadzi cotygodniowy sync i przeglądy gotowości wydania.',
                     },
                   ],
                 },
@@ -435,7 +435,7 @@ export const seedDocuments: DocumentRecord[] = [
         {
           type: 'heading',
           attrs: { level: 2 },
-          content: [{ type: 'text', text: 'Priya Shah — Backend Lead' }],
+          content: [{ type: 'text', text: 'Priya Shah — lead backendu' }],
         },
         {
           type: 'bulletList',
@@ -448,7 +448,7 @@ export const seedDocuments: DocumentRecord[] = [
                   content: [
                     {
                       type: 'text',
-                      text: 'API design, data pipelines, and service reliability.',
+                      text: 'Projekt API, potoki danych i niezawodność usług.',
                     },
                   ],
                 },
@@ -462,7 +462,7 @@ export const seedDocuments: DocumentRecord[] = [
                   content: [
                     {
                       type: 'text',
-                      text: 'Coordinates with infrastructure on blue/green rollout.',
+                      text: 'Współpracuje z infrastrukturą przy wdrożeniu blue/green.',
                     },
                   ],
                 },
@@ -473,7 +473,7 @@ export const seedDocuments: DocumentRecord[] = [
         {
           type: 'heading',
           attrs: { level: 2 },
-          content: [{ type: 'text', text: 'Jordan Lee — Frontend Engineer' }],
+          content: [{ type: 'text', text: 'Jordan Lee — inżynier frontend' }],
         },
         {
           type: 'bulletList',
@@ -486,7 +486,7 @@ export const seedDocuments: DocumentRecord[] = [
                   content: [
                     {
                       type: 'text',
-                      text: 'Dashboard widgets, accessibility, and UI polish.',
+                      text: 'Widgety dashboardu, dostępność i dopracowanie UI.',
                     },
                   ],
                 },
@@ -497,7 +497,7 @@ export const seedDocuments: DocumentRecord[] = [
         {
           type: 'heading',
           attrs: { level: 2 },
-          content: [{ type: 'text', text: 'Sam Okonkwo — QA Engineer' }],
+          content: [{ type: 'text', text: 'Sam Okonkwo — inżynier QA' }],
         },
         {
           type: 'bulletList',
@@ -510,7 +510,7 @@ export const seedDocuments: DocumentRecord[] = [
                   content: [
                     {
                       type: 'text',
-                      text: 'Test plans, automation suite, and UAT support.',
+                      text: 'Plany testów, suite automatyzacji i wsparcie UAT.',
                     },
                   ],
                 },
@@ -523,7 +523,7 @@ export const seedDocuments: DocumentRecord[] = [
   },
   {
     id: 'doc-risk-assessment',
-    title: 'Project Risk Assessment',
+    title: 'Ocena ryzyka projektu',
     folderId: 'project-management',
     createdAt: mid,
     updatedAt: now,
@@ -533,21 +533,21 @@ export const seedDocuments: DocumentRecord[] = [
         {
           type: 'heading',
           attrs: { level: 1 },
-          content: [{ type: 'text', text: 'Project Risk Assessment' }],
+          content: [{ type: 'text', text: 'Ocena ryzyka projektu' }],
         },
         {
           type: 'paragraph',
           content: [
             {
               type: 'text',
-              text: 'Living risk list for the Customer Insights Portal. Review weekly with stakeholders.',
+              text: 'Bieżąca lista ryzyk dla Customer Insights Portal. Przegląd cotygodniowy z interesariuszami.',
             },
           ],
         },
         {
           type: 'heading',
           attrs: { level: 2 },
-          content: [{ type: 'text', text: 'Risks and mitigations' }],
+          content: [{ type: 'text', text: 'Ryzyka i mitygacje' }],
         },
         {
           type: 'orderedList',
@@ -561,30 +561,11 @@ export const seedDocuments: DocumentRecord[] = [
                     {
                       type: 'text',
                       marks: [{ type: 'bold' }],
-                      text: 'Third-party charting license delay',
+                      text: 'Opóźnienie licencji zewnętrznej biblioteki wykresów',
                     },
                     {
                       type: 'text',
-                      text: ' — Likelihood: Medium · Impact: Medium. Mitigation: keep a fallback open-source chart component ready; escalate procurement by March 12.',
-                    },
-                  ],
-                },
-              ],
-            },
-            {
-              type: 'listItem',
-              content: [
-                {
-                  type: 'paragraph',
-                  content: [
-                    {
-                      type: 'text',
-                      marks: [{ type: 'bold' }],
-                      text: 'Frontend capacity gap during PTO',
-                    },
-                    {
-                      type: 'text',
-                      text: ' — Likelihood: High · Impact: Medium. Mitigation: pair Priya on simple UI tasks; defer non-critical polish to post-UAT.',
+                      text: ' — Prawdopodobieństwo: średnie · Wpływ: średni. Mitygacja: mieć gotowy zapasowy komponent open-source; eskalować zakupy do 12 marca.',
                     },
                   ],
                 },
@@ -599,11 +580,11 @@ export const seedDocuments: DocumentRecord[] = [
                     {
                       type: 'text',
                       marks: [{ type: 'bold' }],
-                      text: 'Incomplete load-test coverage',
+                      text: 'Luka w pojemności frontendu podczas urlopu',
                     },
                     {
                       type: 'text',
-                      text: ' — Likelihood: Medium · Impact: High. Mitigation: Sam drafts plan by March 14; book staging for March 20.',
+                      text: ' — Prawdopodobieństwo: wysokie · Wpływ: średni. Mitygacja: zaangażować Priyę w proste zadania UI; odłożyć nienajważniejsze dopracowanie na po UAT.',
                     },
                   ],
                 },
@@ -618,11 +599,30 @@ export const seedDocuments: DocumentRecord[] = [
                     {
                       type: 'text',
                       marks: [{ type: 'bold' }],
-                      text: 'Scope creep from sales demos',
+                      text: 'Niepełne pokrycie testami obciążeniowymi',
                     },
                     {
                       type: 'text',
-                      text: ' — Likelihood: High · Impact: Medium. Mitigation: feature freeze until after UAT; route requests through change board.',
+                      text: ' — Prawdopodobieństwo: średnie · Wpływ: wysoki. Mitygacja: Sam przygotuje plan do 14 marca; zarezerwować staging na 20 marca.',
+                    },
+                  ],
+                },
+              ],
+            },
+            {
+              type: 'listItem',
+              content: [
+                {
+                  type: 'paragraph',
+                  content: [
+                    {
+                      type: 'text',
+                      marks: [{ type: 'bold' }],
+                      text: 'Rozrost zakresu przez dema sprzedażowe',
+                    },
+                    {
+                      type: 'text',
+                      text: ' — Prawdopodobieństwo: wysokie · Wpływ: średni. Mitygacja: zamrożenie funkcji do czasu po UAT; prośby kierować przez komitet zmian.',
                     },
                   ],
                 },
@@ -636,7 +636,7 @@ export const seedDocuments: DocumentRecord[] = [
             {
               type: 'text',
               marks: [{ type: 'italic' }],
-              text: 'Last reviewed: March 10, 2026 by Alex Rivera.',
+              text: 'Ostatni przegląd: 10 marca 2026, Alex Rivera.',
             },
           ],
         },
@@ -645,14 +645,14 @@ export const seedDocuments: DocumentRecord[] = [
   },
 ]
 
-// Must stay in sync with the text of `doc-project-status` above.
+// Musi pozostać zsynchronizowane z tekstem `doc-project-status` powyżej.
 export const statusReportSummary = {
   documentId: 'doc-project-status',
   project: 'Customer Insights Portal',
   sprint: 'Sprint 14',
   completion: 72,
-  release: '18 Apr',
-  widgets: '5 of 7',
+  release: '18 kwi',
+  widgets: '5 z 7',
   openRisks: 2,
 }
 

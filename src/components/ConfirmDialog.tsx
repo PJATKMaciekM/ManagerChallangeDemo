@@ -13,7 +13,7 @@ export function ConfirmDialog({
   open,
   title,
   message,
-  confirmLabel = 'Confirm',
+  confirmLabel = 'Potwierdź',
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
@@ -53,7 +53,7 @@ export function ConfirmDialog({
             onClick={onCancel}
             className="h-9 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-4 text-sm font-medium transition-colors duration-150 hover:bg-[var(--raised)]"
           >
-            Cancel
+            Anuluj
           </button>
           <button
             type="button"

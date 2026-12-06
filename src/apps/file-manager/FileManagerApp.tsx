@@ -9,7 +9,7 @@ import {
 } from 'lucide-react'
 import { PopupBlockedBanner } from '../../components/PopupBlockedBanner'
 import { useDemoStore } from '../../hooks/useDemoStore'
-import { formatDateTime, openAppWindow } from '../../lib/windows'
+import { formatDateTime, openAppWindow, pluralPl } from '../../lib/windows'
 import {
   createDocument,
   logActivity,
@@ -62,10 +62,10 @@ export function FileManagerApp() {
 
   const loggedOpenRef = useRef(false)
   useEffect(() => {
-    document.title = 'File Manager — AI Manager Challenge'
+    document.title = 'Pliki — AI Manager Challenge'
     if (loggedOpenRef.current) return
     loggedOpenRef.current = true
-    logActivity('open_app', 'Opened File Manager')
+    logActivity('open_app', 'Otwarto: Pliki')
   }, [])
 
   const documents = useMemo(() => {
@@ -91,7 +91,7 @@ export function FileManagerApp() {
       setPopupBlocked(true)
       return
     }
-    logActivity('open_document', `Opened “${title}”`)
+    logActivity('open_document', `Otwarto „${title}”`)
   }
 
   const handleCreate = () => {
@@ -124,17 +124,17 @@ export function FileManagerApp() {
     <div className="flex h-full min-h-screen bg-[var(--surface)] text-[var(--text)]">
       <aside className="flex w-60 shrink-0 flex-col border-r border-[var(--border)] bg-[var(--surface-elevated)]">
         <div className="flex h-14 items-center border-b border-[var(--border)] px-4">
-          <h1 className="text-[15px] font-medium">File Manager</h1>
+          <h1 className="text-[15px] font-medium">Pliki</h1>
         </div>
-        <nav className="flex flex-1 flex-col gap-0.5 p-2" aria-label="Folders">
+        <nav className="flex flex-1 flex-col gap-0.5 p-2" aria-label="Foldery">
           <FolderButton
             active={selectedFolder === 'all'}
-            label="All documents"
+            label="Wszystkie dokumenty"
             count={store.documents.length}
             icon={Layers}
             onClick={() => setSelectedFolder('all')}
           />
-          <h2 className="mt-4 mb-1 px-3 text-xs text-[var(--text-muted)]">Folders</h2>
+          <h2 className="mt-4 mb-1 px-3 text-xs text-[var(--text-muted)]">Foldery</h2>
           {store.folders.map((folder) => (
             <FolderButton
               key={folder.id}
@@ -153,11 +153,12 @@ export function FileManagerApp() {
           <div className="flex items-baseline gap-3">
             <h2 className="text-[15px] font-medium">
               {selectedFolder === 'all'
-                ? 'All documents'
+                ? 'Wszystkie dokumenty'
                 : folderName(selectedFolder)}
             </h2>
             <span className="font-mono text-xs text-[var(--text-muted)] tabular-nums">
-              {documents.length} {documents.length === 1 ? 'document' : 'documents'}
+              {documents.length}{' '}
+              {pluralPl(documents.length, 'dokument', 'dokumenty', 'dokumentów')}
             </span>
           </div>
           <button
@@ -166,7 +167,7 @@ export function FileManagerApp() {
             className="inline-flex h-8 items-center gap-2 rounded-lg bg-[var(--accent)] px-3 text-sm font-medium text-white transition-colors duration-150 hover:bg-[var(--accent-hover)]"
           >
             <FilePlus2 className="h-4 w-4" strokeWidth={1.5} />
-            New document
+            Nowy dokument
           </button>
         </div>
 
@@ -175,11 +176,11 @@ export function FileManagerApp() {
             <table className="w-full text-left text-sm">
               <thead className="text-xs text-[var(--text-muted)]">
                 <tr className="h-10">
-                  <th className="px-4 font-normal">Name</th>
+                  <th className="px-4 font-normal">Nazwa</th>
                   <th className="hidden px-4 font-normal sm:table-cell">Folder</th>
-                  <th className="px-4 font-normal">Modified</th>
+                  <th className="px-4 font-normal">Zmodyfikowano</th>
                   <th className="w-24 px-4 font-normal">
-                    <span className="sr-only">Actions</span>
+                    <span className="sr-only">Akcje</span>
                   </th>
                 </tr>
               </thead>
@@ -206,7 +207,7 @@ export function FileManagerApp() {
                               if (e.key === 'Enter') commitRename()
                               if (e.key === 'Escape') setRenamingId(null)
                             }}
-                            aria-label="Document name"
+                            aria-label="Nazwa dokumentu"
                             className="h-8 w-full rounded-md border border-[var(--border-strong)] px-2 text-sm outline-none focus:border-[var(--accent)]"
                           />
                         ) : (
@@ -230,8 +231,8 @@ export function FileManagerApp() {
                       <div className="flex justify-end gap-1">
                         <button
                           type="button"
-                          title="Open in new window"
-                          aria-label={`Open ${doc.title}`}
+                          title="Otwórz w nowym oknie"
+                          aria-label={`Otwórz ${doc.title}`}
                           onClick={() => openDoc(doc.id, doc.title)}
                           className={iconButton}
                         >
@@ -239,8 +240,8 @@ export function FileManagerApp() {
                         </button>
                         <button
                           type="button"
-                          title="Rename"
-                          aria-label={`Rename ${doc.title}`}
+                          title="Zmień nazwę"
+                          aria-label={`Zmień nazwę ${doc.title}`}
                           onClick={() => startRename(doc.id, doc.title)}
                           className={iconButton}
                         >
@@ -256,7 +257,7 @@ export function FileManagerApp() {
                       colSpan={4}
                       className="px-4 py-12 text-center text-sm text-[var(--text-muted)]"
                     >
-                      No documents in this folder yet
+                      Brak dokumentów w tym folderze
                     </td>
                   </tr>
                 ) : null}
@@ -264,7 +265,7 @@ export function FileManagerApp() {
             </table>
           </div>
           <p className="mt-3 text-xs text-[var(--text-muted)]">
-            Double-click a row to open it in a new window
+            Podwójne kliknięcie wiersza otwiera dokument w nowym oknie
           </p>
         </div>
       </main>

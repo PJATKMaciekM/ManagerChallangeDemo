@@ -16,7 +16,7 @@ import {
   Undo2,
 } from 'lucide-react'
 import { folders } from '../../data/seed'
-import { countWordsFromText } from '../../lib/windows'
+import { countWordsFromText, pluralPl } from '../../lib/windows'
 import {
   createDocument,
   getDocument,
@@ -98,10 +98,10 @@ export function DocumentsApp() {
 
   useEffect(() => {
     if (!doc) return
-    document.title = `${doc.title} — Documents`
+    document.title = `${doc.title} — Dokumenty`
     if (loggedOpenRef.current === doc.id) return
     loggedOpenRef.current = doc.id
-    logActivity('open_document', `Opened “${doc.title}”`)
+    logActivity('open_document', `Otwarto „${doc.title}”`)
   }, [doc])
 
   const editor = useEditor(
@@ -184,7 +184,7 @@ export function DocumentsApp() {
       }
       setDoc(updated)
       setTitle(updated.title)
-      document.title = `${updated.title} — Documents`
+      document.title = `${updated.title} — Dokumenty`
       setSaveStatus('saved')
       window.setTimeout(() => {
         setSaveStatus((s) => (s === 'saved' ? 'idle' : s))
@@ -213,7 +213,7 @@ export function DocumentsApp() {
     if (updated) {
       setDoc(updated)
       setTitle(updated.title)
-      document.title = `${updated.title} — Documents`
+      document.title = `${updated.title} — Dokumenty`
       setSaveStatus('saved')
     }
   }
@@ -228,15 +228,15 @@ export function DocumentsApp() {
   const statusLabel = useMemo(() => {
     switch (saveStatus) {
       case 'saving':
-        return 'Saving…'
+        return 'Zapisywanie…'
       case 'saved':
-        return 'Saved'
+        return 'Zapisano'
       case 'unsaved':
-        return 'Unsaved changes'
+        return 'Niezapisane zmiany'
       case 'error':
-        return 'Save failed'
+        return 'Zapis nieudany'
       default:
-        return 'All changes saved'
+        return 'Wszystkie zmiany zapisane'
     }
   }, [saveStatus])
 
@@ -244,16 +244,16 @@ export function DocumentsApp() {
     return (
       <div className="flex h-full min-h-screen items-center justify-center bg-[var(--bg)] p-6">
         <div className="animate-enter w-full max-w-sm rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] p-6 text-center">
-          <h1 className="text-base font-medium">Document not found</h1>
+          <h1 className="text-base font-medium">Nie znaleziono dokumentu</h1>
           <p className="mt-2 text-sm text-[var(--text-secondary)]">
-            It may have been removed when the demo was reset.
+            Mógł zostać usunięty przy resecie demo.
           </p>
           <button
             type="button"
             onClick={handleNew}
             className="mt-5 h-9 rounded-lg bg-[var(--accent)] px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-[var(--accent-hover)]"
           >
-            Create new document
+            Utwórz nowy dokument
           </button>
         </div>
       </div>
@@ -263,7 +263,7 @@ export function DocumentsApp() {
   if (!doc) {
     return (
       <div className="flex h-full min-h-screen items-center justify-center bg-[var(--bg)] text-sm text-[var(--text-muted)]">
-        Loading document…
+        Ładowanie dokumentu…
       </div>
     )
   }
@@ -292,7 +292,7 @@ export function DocumentsApp() {
               }
             }}
             className="h-8 min-w-0 flex-1 rounded-md border-0 bg-transparent px-1 -mx-1 text-[15px] font-medium text-[var(--text)] outline-none transition-colors duration-150 hover:bg-[var(--raised)] focus:bg-[var(--raised)]"
-            aria-label="Document title"
+            aria-label="Tytuł dokumentu"
           />
           <span
             role="status"
@@ -313,7 +313,7 @@ export function DocumentsApp() {
             onClick={handleNew}
             className="h-8 shrink-0 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-3 text-sm font-medium transition-colors duration-150 hover:bg-[var(--raised)]"
           >
-            New
+            Nowy
           </button>
           <button
             type="button"
@@ -321,27 +321,27 @@ export function DocumentsApp() {
             className="inline-flex h-8 shrink-0 items-center gap-2 rounded-lg bg-[var(--accent)] px-3 text-sm font-medium text-white transition-colors duration-150 hover:bg-[var(--accent-hover)]"
           >
             <Save className="h-4 w-4" strokeWidth={1.5} />
-            Save
+            Zapisz
           </button>
         </div>
 
         <div className="flex flex-wrap items-center gap-0.5 border-t border-[var(--border)] px-3 py-1.5">
           <ToolbarButton
-            title="Bold"
+            title="Pogrubienie"
             active={Boolean(editor?.isActive('bold'))}
             onClick={() => editor?.chain().focus().toggleBold().run()}
           >
             <Bold className="h-4 w-4" strokeWidth={1.5} />
           </ToolbarButton>
           <ToolbarButton
-            title="Italic"
+            title="Kursywa"
             active={Boolean(editor?.isActive('italic'))}
             onClick={() => editor?.chain().focus().toggleItalic().run()}
           >
             <Italic className="h-4 w-4" strokeWidth={1.5} />
           </ToolbarButton>
           <ToolbarButton
-            title="Strikethrough"
+            title="Przekreślenie"
             active={Boolean(editor?.isActive('strike'))}
             onClick={() => editor?.chain().focus().toggleStrike().run()}
           >
@@ -349,7 +349,7 @@ export function DocumentsApp() {
           </ToolbarButton>
           <div className="mx-1 h-5 w-px bg-[var(--border)]" />
           <ToolbarButton
-            title="Heading 1"
+            title="Nagłówek 1"
             active={Boolean(editor?.isActive('heading', { level: 1 }))}
             onClick={() =>
               editor?.chain().focus().toggleHeading({ level: 1 }).run()
@@ -358,7 +358,7 @@ export function DocumentsApp() {
             <Heading1 className="h-4 w-4" strokeWidth={1.5} />
           </ToolbarButton>
           <ToolbarButton
-            title="Heading 2"
+            title="Nagłówek 2"
             active={Boolean(editor?.isActive('heading', { level: 2 }))}
             onClick={() =>
               editor?.chain().focus().toggleHeading({ level: 2 }).run()
@@ -367,7 +367,7 @@ export function DocumentsApp() {
             <Heading2 className="h-4 w-4" strokeWidth={1.5} />
           </ToolbarButton>
           <ToolbarButton
-            title="Heading 3"
+            title="Nagłówek 3"
             active={Boolean(editor?.isActive('heading', { level: 3 }))}
             onClick={() =>
               editor?.chain().focus().toggleHeading({ level: 3 }).run()
@@ -377,14 +377,14 @@ export function DocumentsApp() {
           </ToolbarButton>
           <div className="mx-1 h-5 w-px bg-[var(--border)]" />
           <ToolbarButton
-            title="Bullet list"
+            title="Lista punktowana"
             active={Boolean(editor?.isActive('bulletList'))}
             onClick={() => editor?.chain().focus().toggleBulletList().run()}
           >
             <List className="h-4 w-4" strokeWidth={1.5} />
           </ToolbarButton>
           <ToolbarButton
-            title="Numbered list"
+            title="Lista numerowana"
             active={Boolean(editor?.isActive('orderedList'))}
             onClick={() => editor?.chain().focus().toggleOrderedList().run()}
           >
@@ -392,19 +392,19 @@ export function DocumentsApp() {
           </ToolbarButton>
           <div className="mx-1 h-5 w-px bg-[var(--border)]" />
           <ToolbarButton
-            title="Undo"
+            title="Cofnij"
             onClick={() => editor?.chain().focus().undo().run()}
           >
             <Undo2 className="h-4 w-4" strokeWidth={1.5} />
           </ToolbarButton>
           <ToolbarButton
-            title="Redo"
+            title="Ponów"
             onClick={() => editor?.chain().focus().redo().run()}
           >
             <Redo2 className="h-4 w-4" strokeWidth={1.5} />
           </ToolbarButton>
           <div className="ml-auto pr-2 font-mono text-xs text-[var(--text-muted)] tabular-nums">
-            {wordCount} {wordCount === 1 ? 'word' : 'words'}
+            {wordCount} {pluralPl(wordCount, 'słowo', 'słowa', 'słów')}
           </div>
         </div>
       </header>
@@ -415,7 +415,7 @@ export function DocumentsApp() {
             <EditorContent editor={editor} />
           ) : (
             <div className="px-16 py-12 text-sm text-[var(--text-muted)]">
-              Loading editor…
+              Ładowanie edytora…
             </div>
           )}
         </div>

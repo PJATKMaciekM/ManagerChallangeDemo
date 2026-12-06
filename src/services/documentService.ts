@@ -1,4 +1,9 @@
-import { ACTIVITY_KEY, STORAGE_KEY, createSeedStore } from '../data/seed'
+import {
+  ACTIVITY_KEY,
+  STORAGE_KEY,
+  STORE_VERSION,
+  createSeedStore,
+} from '../data/seed'
 import type {
   ActivityEvent,
   ActivityEventType,
@@ -23,10 +28,10 @@ function writeStore(store: DemoStore): void {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(store))
 }
 
-/** Seed once — never overwrite existing user data. */
+/** Seed once — never overwrite existing user data of the current version. */
 export function ensureSeeded(): DemoStore {
   const existing = readRaw()
-  if (existing?.documents?.length) {
+  if (existing?.documents?.length && existing.version === STORE_VERSION) {
     return existing
   }
   const seeded = createSeedStore()
@@ -69,7 +74,7 @@ export function saveDocument(
   }
   store.documents[index] = updated
   writeStore(store)
-  logActivity('save_document', `Saved “${updated.title}”`)
+  logActivity('save_document', `Zapisano „${updated.title}”`)
   return updated
 }
 
@@ -79,7 +84,7 @@ export function createDocument(options?: {
   content?: JSONContent
 }): DocumentRecord {
   const store = getStore()
-  const title = options?.title?.trim() || 'Untitled Document'
+  const title = options?.title?.trim() || 'Bez tytułu'
   const folderId = options?.folderId ?? 'project-management'
   const now = new Date().toISOString()
   const doc: DocumentRecord = {
@@ -103,7 +108,7 @@ export function createDocument(options?: {
             content: [
               {
                 type: 'text',
-                text: 'Start writing your document here…',
+                text: 'Zacznij pisać dokument tutaj…',
               },
             ],
           },
@@ -112,7 +117,7 @@ export function createDocument(options?: {
   }
   store.documents = [doc, ...store.documents]
   writeStore(store)
-  logActivity('create_document', `Created “${doc.title}”`)
+  logActivity('create_document', `Utworzono „${doc.title}”`)
   return doc
 }
 
@@ -133,7 +138,7 @@ export function renameDocument(
   }
   store.documents[index] = updated
   writeStore(store)
-  logActivity('rename_document', `Renamed to “${nextTitle}”`)
+  logActivity('rename_document', `Zmieniono nazwę na „${nextTitle}”`)
   return updated
 }
 
@@ -142,7 +147,7 @@ export function resetDemo(): DemoStore {
   const seeded = createSeedStore()
   writeStore(seeded)
   localStorage.removeItem(ACTIVITY_KEY)
-  logActivity('reset_demo', 'Demo data restored to seed state')
+  logActivity('reset_demo', 'Przywrócono dane demonstracyjne')
   return seeded
 }
 

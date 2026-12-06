@@ -16,7 +16,7 @@ export function openAppWindow(
 
 export function formatDateTime(iso: string): string {
   try {
-    return new Intl.DateTimeFormat('en-GB', {
+    return new Intl.DateTimeFormat('pl-PL', {
       dateStyle: 'medium',
       timeStyle: 'short',
     }).format(new Date(iso))
@@ -27,16 +27,31 @@ export function formatDateTime(iso: string): string {
 
 export function formatClock(date: Date): { time: string; date: string } {
   return {
-    time: new Intl.DateTimeFormat('en-GB', {
+    time: new Intl.DateTimeFormat('pl-PL', {
       hour: '2-digit',
       minute: '2-digit',
     }).format(date),
-    date: new Intl.DateTimeFormat('en-GB', {
+    date: new Intl.DateTimeFormat('pl-PL', {
       weekday: 'short',
       day: 'numeric',
       month: 'short',
     }).format(date),
   }
+}
+
+/** Polish plural: 1 / 2–4 / 5+ */
+export function pluralPl(
+  n: number,
+  one: string,
+  few: string,
+  many: string,
+): string {
+  const abs = Math.abs(n)
+  const mod10 = abs % 10
+  const mod100 = abs % 100
+  if (abs === 1) return one
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few
+  return many
 }
 
 export function countWordsFromText(text: string): number {
