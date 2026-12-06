@@ -14,6 +14,13 @@ import type {
 } from '../types'
 import type { JSONContent } from '@tiptap/react'
 
+/** Max length for document titles (UI + storage). */
+export const MAX_DOCUMENT_TITLE_LENGTH = 128
+
+export function clampDocumentTitle(title: string): string {
+  return title.trim().slice(0, MAX_DOCUMENT_TITLE_LENGTH)
+}
+
 function readRaw(): DemoStore | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
@@ -67,9 +74,14 @@ export function saveDocument(
   const index = store.documents.findIndex((doc) => doc.id === id)
   if (index === -1) return null
 
+  const nextPatch =
+    patch.title === undefined
+      ? patch
+      : { ...patch, title: clampDocumentTitle(patch.title) || store.documents[index].title }
+
   const updated: DocumentRecord = {
     ...store.documents[index],
-    ...patch,
+    ...nextPatch,
     updatedAt: new Date().toISOString(),
   }
   store.documents[index] = updated
@@ -84,7 +96,7 @@ export function createDocument(options?: {
   content?: JSONContent
 }): DocumentRecord {
   const store = getStore()
-  const title = options?.title?.trim() || 'Bez tytułu'
+  const title = clampDocumentTitle(options?.title ?? '') || 'Bez tytułu'
   const folderId = options?.folderId ?? 'project-management'
   const now = new Date().toISOString()
   const doc: DocumentRecord = {
@@ -125,7 +137,7 @@ export function renameDocument(
   id: string,
   title: string,
 ): DocumentRecord | null {
-  const nextTitle = title.trim()
+  const nextTitle = clampDocumentTitle(title)
   if (!nextTitle) return null
   const store = getStore()
   const index = store.documents.findIndex((doc) => doc.id === id)

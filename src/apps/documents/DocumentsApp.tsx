@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
+import { Extension } from '@tiptap/core'
 import { EditorContent, useEditor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import {
@@ -18,6 +19,7 @@ import {
 import { folders } from '../../data/seed'
 import { countWordsFromText, pluralPl } from '../../lib/windows'
 import {
+  MAX_DOCUMENT_TITLE_LENGTH,
   createDocument,
   getDocument,
   logActivity,
@@ -26,6 +28,23 @@ import {
   subscribeToStoreChanges,
 } from '../../services/documentService'
 import type { DocumentRecord, SaveStatus } from '../../types'
+
+/** Keep Tab inside the editor; still indent/outdent when in a list. */
+const KeepFocusOnTab = Extension.create({
+  name: 'keepFocusOnTab',
+  addKeyboardShortcuts() {
+    return {
+      Tab: () => {
+        this.editor.commands.sinkListItem('listItem')
+        return true
+      },
+      'Shift-Tab': () => {
+        this.editor.commands.liftListItem('listItem')
+        return true
+      },
+    }
+  },
+})
 
 function ToolbarButton({
   active,
@@ -107,7 +126,7 @@ export function DocumentsApp() {
   const editor = useEditor(
     {
       immediatelyRender: false,
-      extensions: [StarterKit],
+      extensions: [StarterKit, KeepFocusOnTab],
       content: doc?.content,
       editable: Boolean(doc),
       editorProps: {
@@ -281,8 +300,9 @@ export function DocumentsApp() {
           ) : null}
           <input
             value={title}
+            maxLength={MAX_DOCUMENT_TITLE_LENGTH}
             onChange={(e) => {
-              setTitle(e.target.value)
+              setTitle(e.target.value.slice(0, MAX_DOCUMENT_TITLE_LENGTH))
               setSaveStatus('unsaved')
             }}
             onBlur={handleTitleBlur}

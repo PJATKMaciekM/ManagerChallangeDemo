@@ -11,6 +11,7 @@ import { PopupBlockedBanner } from '../../components/PopupBlockedBanner'
 import { useDemoStore } from '../../hooks/useDemoStore'
 import { formatDateTime, openAppWindow, pluralPl } from '../../lib/windows'
 import {
+  MAX_DOCUMENT_TITLE_LENGTH,
   createDocument,
   logActivity,
   renameDocument,
@@ -192,7 +193,7 @@ export function FileManagerApp() {
                     onDoubleClick={() => openDoc(doc.id, doc.title)}
                   >
                     <td className="px-4">
-                      <div className="flex items-center gap-2.5">
+                      <div className="flex min-w-0 items-center gap-2.5">
                         <FileText
                           className="h-4 w-4 shrink-0 text-[var(--text-muted)]"
                           strokeWidth={1.5}
@@ -201,7 +202,12 @@ export function FileManagerApp() {
                           <input
                             autoFocus
                             value={renameValue}
-                            onChange={(e) => setRenameValue(e.target.value)}
+                            maxLength={MAX_DOCUMENT_TITLE_LENGTH}
+                            onChange={(e) =>
+                              setRenameValue(
+                                e.target.value.slice(0, MAX_DOCUMENT_TITLE_LENGTH),
+                              )
+                            }
                             onBlur={commitRename}
                             onKeyDown={(e) => {
                               if (e.key === 'Enter') commitRename()
@@ -213,7 +219,8 @@ export function FileManagerApp() {
                         ) : (
                           <button
                             type="button"
-                            className="text-left font-medium transition-colors duration-150 hover:text-[var(--accent)]"
+                            className="min-w-0 truncate text-left font-medium transition-colors duration-150 hover:text-[var(--accent)]"
+                            title={doc.title}
                             onClick={() => openDoc(doc.id, doc.title)}
                           >
                             {doc.title}
