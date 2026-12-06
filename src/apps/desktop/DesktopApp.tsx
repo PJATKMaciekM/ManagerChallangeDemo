@@ -156,9 +156,7 @@ export function DesktopApp() {
             <div className="flex flex-wrap gap-2">
               <DesktopIcon
                 label="Dokumenty"
-                onClick={() =>
-                  openWindow('/docs/doc-project-status', 'docs', 'Dokumenty')
-                }
+                onClick={() => openWindow('/docs', 'docs', 'Dokumenty')}
               >
                 <FileText {...iconProps} />
               </DesktopIcon>

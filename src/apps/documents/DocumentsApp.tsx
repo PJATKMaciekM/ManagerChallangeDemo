@@ -5,6 +5,7 @@ import { EditorContent, useEditor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import {
   Bold,
+  ChevronLeft,
   Heading1,
   Heading2,
   Heading3,
@@ -267,13 +268,22 @@ export function DocumentsApp() {
           <p className="mt-2 text-sm text-[var(--text-secondary)]">
             Mógł zostać usunięty przy resecie demo.
           </p>
-          <button
-            type="button"
-            onClick={handleNew}
-            className="mt-5 h-9 rounded-lg bg-[var(--accent)] px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-[var(--accent-hover)]"
-          >
-            Utwórz nowy dokument
-          </button>
+          <div className="mt-5 flex justify-center gap-2">
+            <button
+              type="button"
+              onClick={() => window.location.assign('/docs')}
+              className="h-9 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-4 text-sm font-medium transition-colors duration-150 hover:bg-[var(--raised)]"
+            >
+              Wszystkie dokumenty
+            </button>
+            <button
+              type="button"
+              onClick={handleNew}
+              className="h-9 rounded-lg bg-[var(--accent)] px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-[var(--accent-hover)]"
+            >
+              Utwórz nowy
+            </button>
+          </div>
         </div>
       </div>
     )
@@ -293,6 +303,15 @@ export function DocumentsApp() {
     <div className="flex h-full min-h-screen flex-col bg-[var(--bg)]">
       <header className="border-b border-[var(--border)] bg-[var(--surface-elevated)]">
         <div className="flex h-14 items-center gap-3 px-4">
+          <button
+            type="button"
+            onClick={() => window.location.assign('/docs')}
+            title="Wszystkie dokumenty"
+            aria-label="Wszystkie dokumenty"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors duration-150 hover:bg-[var(--raised)] hover:text-[var(--text)]"
+          >
+            <ChevronLeft className="h-4 w-4" strokeWidth={1.5} />
+          </button>
           {folderName ? (
             <span className="hidden shrink-0 text-sm text-[var(--text-muted)] sm:inline">
               {folderName} /
@@ -311,7 +330,7 @@ export function DocumentsApp() {
                 e.currentTarget.blur()
               }
             }}
-            className="h-8 min-w-0 flex-1 rounded-md border-0 bg-transparent px-1 -mx-1 text-[15px] font-medium text-[var(--text)] outline-none transition-colors duration-150 hover:bg-[var(--raised)] focus:bg-[var(--raised)]"
+            className="-mx-1 h-8 min-w-0 flex-1 rounded-md border-0 bg-transparent px-1 text-[15px] font-medium text-[var(--text)] outline-none transition-colors duration-150 hover:bg-[var(--raised)] focus:bg-[var(--raised)]"
             aria-label="Tytuł dokumentu"
           />
           <span

@@ -1,0 +1,103 @@
+import { useEffect, useMemo, useRef } from 'react'
+import { FilePlus2, FileText } from 'lucide-react'
+import { useDemoStore } from '../../hooks/useDemoStore'
+import { formatDateTime } from '../../lib/windows'
+import { createDocument, logActivity } from '../../services/documentService'
+import type { FolderId } from '../../types'
+
+export function DocumentsHomeApp() {
+  const { store } = useDemoStore()
+
+  const loggedOpenRef = useRef(false)
+  useEffect(() => {
+    document.title = 'Dokumenty — AI Manager Challenge'
+    if (loggedOpenRef.current) return
+    loggedOpenRef.current = true
+    logActivity('open_app', 'Otwarto: Dokumenty')
+  }, [])
+
+  const documents = useMemo(
+    () =>
+      [...store.documents].sort(
+        (a, b) =>
+          new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
+      ),
+    [store.documents],
+  )
+
+  const folderName = (id: FolderId) =>
+    store.folders.find((f) => f.id === id)?.name ?? id
+
+  const openDoc = (id: string) => {
+    window.location.assign(`/docs/${id}`)
+  }
+
+  const handleNew = () => {
+    const doc = createDocument({ folderId: 'project-management' })
+    openDoc(doc.id)
+  }
+
+  return (
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
+      <header className="border-b border-[var(--border)] bg-[var(--surface-elevated)]">
+        <div className="mx-auto flex h-14 max-w-3xl items-center px-6">
+          <h1 className="text-[15px] font-medium">Dokumenty</h1>
+        </div>
+      </header>
+
+      <main className="animate-enter mx-auto max-w-3xl px-6 py-10">
+        <section className="mb-10">
+          <h2 className="mb-3 text-xs text-[var(--text-muted)]">Nowy</h2>
+          <button
+            type="button"
+            onClick={handleNew}
+            className="inline-flex h-24 w-40 flex-col items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--paper)] text-sm font-medium transition-colors duration-150 hover:border-[var(--border-strong)] hover:bg-[var(--surface-elevated)]"
+          >
+            <FilePlus2
+              className="h-6 w-6 text-[var(--accent)]"
+              strokeWidth={1.5}
+            />
+            Pusty dokument
+          </button>
+        </section>
+
+        <section>
+          <h2 className="mb-3 text-xs text-[var(--text-muted)]">Ostatnie</h2>
+          <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)]">
+            {documents.length === 0 ? (
+              <p className="px-4 py-12 text-center text-sm text-[var(--text-muted)]">
+                Brak dokumentów. Utwórz pusty dokument, żeby zacząć.
+              </p>
+            ) : (
+              <ul>
+                {documents.map((doc) => (
+                  <li key={doc.id} className="border-t border-[var(--border)] first:border-t-0">
+                    <button
+                      type="button"
+                      onClick={() => openDoc(doc.id)}
+                      className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors duration-150 hover:bg-[var(--surface)]"
+                    >
+                      <FileText
+                        className="h-4 w-4 shrink-0 text-[var(--text-muted)]"
+                        strokeWidth={1.5}
+                      />
+                      <span className="min-w-0 flex-1 truncate font-medium">
+                        {doc.title}
+                      </span>
+                      <span className="hidden shrink-0 text-sm text-[var(--text-secondary)] sm:inline">
+                        {folderName(doc.folderId)}
+                      </span>
+                      <span className="shrink-0 font-mono text-xs text-[var(--text-muted)] tabular-nums">
+                        {formatDateTime(doc.updatedAt)}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </section>
+      </main>
+    </div>
+  )
+}
