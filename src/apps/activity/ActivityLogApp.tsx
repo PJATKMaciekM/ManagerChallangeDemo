@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react'
-import { History } from 'lucide-react'
 import { useActivityLog } from '../../hooks/useDemoStore'
 import { formatDateTime } from '../../lib/windows'
 import { logActivity } from '../../services/documentService'
@@ -25,52 +24,48 @@ export function ActivityLogApp() {
   }, [])
 
   return (
-    <div className="min-h-screen bg-[var(--surface)] p-6 text-[var(--text)]">
+    <div className="min-h-screen bg-[var(--surface)] px-6 py-8 text-[var(--text)]">
       <div className="mx-auto max-w-3xl">
-        <div className="mb-5 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent)] text-white">
-            <History className="h-5 w-5" />
-          </div>
+        <div className="mb-6 flex items-baseline justify-between gap-4">
           <div>
-            <h1 className="text-xl font-semibold">Activity Log</h1>
-            <p className="text-sm text-[var(--text-muted)]">
-              Basic demo events stored in localStorage
+            <h1 className="text-xl font-medium">Activity Log</h1>
+            <p className="mt-1 text-sm text-[var(--text-secondary)]">
+              Apps opened and documents created, renamed or saved, across every window
             </p>
           </div>
+          <span className="shrink-0 font-mono text-xs text-[var(--text-muted)] tabular-nums">
+            {events.length} {events.length === 1 ? 'event' : 'events'}
+          </span>
         </div>
 
-        <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-white">
+        <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)]">
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-[var(--text-muted)]">
-              <tr>
-                <th className="px-4 py-3 font-medium">Time</th>
-                <th className="px-4 py-3 font-medium">Type</th>
-                <th className="px-4 py-3 font-medium">Details</th>
+            <thead className="text-xs text-[var(--text-muted)]">
+              <tr className="h-10">
+                <th className="w-44 px-4 font-normal">Time</th>
+                <th className="w-40 px-4 font-normal">Type</th>
+                <th className="px-4 font-normal">Details</th>
               </tr>
             </thead>
             <tbody>
               {events.map((event) => (
-                <tr
-                  key={event.id}
-                  className="border-t border-[var(--border)]"
-                >
-                  <td className="whitespace-nowrap px-4 py-3 text-[var(--text-muted)]">
+                <tr key={event.id} className="h-11 border-t border-[var(--border)]">
+                  <td className="px-4 font-mono text-xs whitespace-nowrap text-[var(--text-muted)] tabular-nums">
                     {formatDateTime(event.at)}
                   </td>
-                  <td className="px-4 py-3 font-medium">
+                  <td className="px-4 text-[var(--text-secondary)]">
                     {TYPE_LABELS[event.type] ?? event.type}
                   </td>
-                  <td className="px-4 py-3">{event.label}</td>
+                  <td className="px-4">{event.label}</td>
                 </tr>
               ))}
               {events.length === 0 ? (
                 <tr>
                   <td
                     colSpan={3}
-                    className="px-4 py-10 text-center text-[var(--text-muted)]"
+                    className="px-4 py-12 text-center text-[var(--text-muted)]"
                   >
-                    No activity yet. Open apps and edit documents to see events
-                    here.
+                    No activity yet. Open an app or edit a document and it shows up here.
                   </td>
                 </tr>
               ) : null}

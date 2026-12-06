@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
+  ArrowUpRight,
   Bot,
   FileSpreadsheet,
   FolderOpen,
@@ -11,45 +12,100 @@ import {
 } from 'lucide-react'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { PopupBlockedBanner } from '../../components/PopupBlockedBanner'
-import { formatClock, openAppWindow } from '../../lib/windows'
+import { statusReportSummary } from '../../data/seed'
+import { useDemoStore } from '../../hooks/useDemoStore'
+import { formatClock, formatDateTime, openAppWindow } from '../../lib/windows'
 import { logActivity, resetDemo } from '../../services/documentService'
 
 interface DesktopIconProps {
   label: string
-  subtitle?: string
   disabled?: boolean
   onClick?: () => void
   children: React.ReactNode
 }
 
-function DesktopIcon({
-  label,
-  subtitle,
-  disabled,
-  onClick,
-  children,
-}: DesktopIconProps) {
+function DesktopIcon({ label, disabled, onClick, children }: DesktopIconProps) {
   return (
     <button
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className="group flex w-[96px] flex-col items-center gap-2 rounded-xl p-2 text-center text-white transition hover:bg-white/10 disabled:cursor-default disabled:opacity-80"
+      className="group flex w-24 flex-col items-center gap-2 rounded-xl px-2 py-3 text-center transition-colors duration-150 ease-[var(--ease)] hover:bg-[var(--desk-card)] active:scale-[0.98] disabled:cursor-default disabled:hover:bg-transparent disabled:active:scale-100"
     >
-      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/15 shadow-sm ring-1 ring-white/20 backdrop-blur-sm group-hover:bg-white/25">
+      <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[var(--desk-border)] bg-[var(--desk-raised)] text-[var(--desk-text)] transition-colors duration-150 group-hover:border-[rgba(237,237,237,0.14)] group-disabled:bg-[var(--desk-card)] group-disabled:text-[var(--desk-text-muted)]">
         {children}
       </div>
-      <span className="text-[13px] font-medium leading-tight drop-shadow-sm">
+      <span className="text-[13px] leading-4 text-[var(--desk-text)] group-disabled:text-[var(--desk-text-muted)]">
         {label}
       </span>
-      {subtitle ? (
-        <span className="-mt-1 text-[10px] uppercase tracking-wide text-white/70">
-          {subtitle}
-        </span>
-      ) : null}
     </button>
   )
 }
+
+function StatusReportCard({ onOpen }: { onOpen: () => void }) {
+  const { store } = useDemoStore()
+  const doc = store.documents.find(
+    (d) => d.id === statusReportSummary.documentId,
+  )
+  if (!doc) return null
+
+  const s = statusReportSummary
+
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className="group block w-full rounded-xl bg-[var(--paper)] p-6 text-left text-[var(--text)] shadow-[0_1px_2px_rgba(0,0,0,0.3),0_16px_40px_rgba(0,0,0,0.35)] transition-transform duration-150 ease-[var(--ease)] active:scale-[0.99]"
+    >
+      <div className="flex items-center justify-between font-mono text-xs text-[var(--text-muted)]">
+        <span>Reports</span>
+        <span className="tabular-nums">{formatDateTime(doc.updatedAt)}</span>
+      </div>
+
+      <h2 className="mt-4 font-[family-name:var(--font-serif)] text-2xl leading-tight font-medium">
+        {doc.title}
+      </h2>
+      <p className="mt-1 text-sm text-[var(--text-secondary)]">
+        {s.project} · {s.sprint}
+      </p>
+
+      <div className="mt-6 flex items-baseline gap-2">
+        <span className="text-[32px] leading-none font-medium tabular-nums">
+          {s.completion}%
+        </span>
+        <span className="text-sm text-[var(--text-secondary)]">complete</span>
+      </div>
+      <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[var(--raised)]">
+        <div
+          className="h-full rounded-full bg-[var(--accent)]"
+          style={{ width: `${s.completion}%` }}
+        />
+      </div>
+
+      <dl className="mt-6 grid grid-cols-3 gap-4 border-t border-[var(--border)] pt-4 text-sm">
+        <div>
+          <dt className="text-xs text-[var(--text-muted)]">Release</dt>
+          <dd className="mt-1 font-medium tabular-nums">{s.release}</dd>
+        </div>
+        <div>
+          <dt className="text-xs text-[var(--text-muted)]">Widgets</dt>
+          <dd className="mt-1 font-medium tabular-nums">{s.widgets}</dd>
+        </div>
+        <div>
+          <dt className="text-xs text-[var(--text-muted)]">Open risks</dt>
+          <dd className="mt-1 font-medium tabular-nums">{s.openRisks}</dd>
+        </div>
+      </dl>
+
+      <div className="mt-6 flex items-center gap-1 text-sm font-medium text-[var(--accent)]">
+        Open report
+        <ArrowUpRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" strokeWidth={1.5} />
+      </div>
+    </button>
+  )
+}
+
+const iconProps = { className: 'h-6 w-6', strokeWidth: 1.5 }
 
 export function DesktopApp() {
   const [now, setNow] = useState(() => new Date())
@@ -82,112 +138,111 @@ export function DesktopApp() {
   }
 
   return (
-    <div className="relative flex h-full min-h-screen flex-col overflow-hidden">
-      <div
-        className="absolute inset-0"
-        style={{
-          background: `
-            radial-gradient(1200px 600px at 10% 0%, rgba(120, 180, 220, 0.35), transparent 55%),
-            radial-gradient(900px 500px at 90% 20%, rgba(60, 110, 160, 0.4), transparent 50%),
-            linear-gradient(160deg, var(--desktop-bg-1), var(--desktop-bg-2) 45%, var(--desktop-bg-3))
-          `,
-        }}
-      />
-      <div
-        className="pointer-events-none absolute inset-0 opacity-[0.08]"
-        style={{
-          backgroundImage:
-            'linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px)',
-          backgroundSize: '48px 48px',
-        }}
-      />
-
-      <header className="relative z-10 flex items-start justify-between px-8 pt-8">
+    <div className="relative flex h-full min-h-screen flex-col bg-[var(--desk)] text-[var(--desk-text)]">
+      <header className="flex items-baseline justify-between gap-4 px-8 pt-8">
         <div>
-          <p className="font-[family-name:var(--font-serif)] text-3xl font-semibold tracking-tight text-white drop-shadow-sm md:text-4xl">
-            AI Manager Challenge
-          </p>
-          <p className="mt-1 max-w-md text-sm text-white/80">
-            Virtual workspace demo for a project manager
+          <p className="text-lg leading-none font-medium">AI Manager Challenge</p>
+          <p className="mt-2 text-sm text-[var(--desk-text-secondary)]">
+            Project manager workspace · Northwind Analytics
           </p>
         </div>
-        <div className="rounded-full bg-white/15 px-3 py-1 text-xs font-medium uppercase tracking-wider text-white ring-1 ring-white/25 backdrop-blur">
-          Demo
-        </div>
+        <span className="font-mono text-xs text-[var(--desk-text-muted)]">Demo</span>
       </header>
 
-      <main className="relative z-10 flex flex-1 px-6 py-8 md:px-10">
-        <div className="grid grid-cols-2 content-start gap-4 sm:grid-cols-3 md:grid-cols-4 lg:gap-6">
-          <DesktopIcon
-            label="Documents"
-            onClick={() =>
-              openWindow('/docs/doc-project-status', 'docs', 'Documents')
-            }
-          >
-            <FileText className="h-7 w-7 text-white" strokeWidth={1.75} />
-          </DesktopIcon>
+      <main className="animate-enter grid flex-1 content-start gap-12 px-6 py-10 md:grid-cols-[1fr_minmax(320px,380px)] md:px-8 lg:gap-16">
+        <div className="space-y-8">
+          <section>
+            <h2 className="mb-2 px-2 text-xs text-[var(--desk-text-muted)]">Apps</h2>
+            <div className="flex flex-wrap gap-2">
+              <DesktopIcon
+                label="Documents"
+                onClick={() =>
+                  openWindow('/docs/doc-project-status', 'docs', 'Documents')
+                }
+              >
+                <FileText {...iconProps} />
+              </DesktopIcon>
+              <DesktopIcon
+                label="File Manager"
+                onClick={() => openWindow('/files', 'files', 'File Manager')}
+              >
+                <FolderOpen {...iconProps} />
+              </DesktopIcon>
+              <DesktopIcon
+                label="Activity Log"
+                onClick={() => openWindow('/activity', 'activity', 'Activity Log')}
+              >
+                <History {...iconProps} />
+              </DesktopIcon>
+            </div>
+          </section>
 
-          <DesktopIcon
-            label="File Manager"
-            onClick={() => openWindow('/files', 'files', 'File Manager')}
-          >
-            <FolderOpen className="h-7 w-7 text-white" strokeWidth={1.75} />
-          </DesktopIcon>
-
-          <DesktopIcon
-            label="Activity Log"
-            onClick={() => openWindow('/activity', 'activity', 'Activity Log')}
-          >
-            <History className="h-7 w-7 text-white" strokeWidth={1.75} />
-          </DesktopIcon>
-
-          <DesktopIcon label="Mail" subtitle="Coming soon" disabled>
-            <Mail className="h-7 w-7 text-white/90" strokeWidth={1.75} />
-          </DesktopIcon>
-
-          <DesktopIcon label="Chat" subtitle="Coming soon" disabled>
-            <MessageSquare className="h-7 w-7 text-white/90" strokeWidth={1.75} />
-          </DesktopIcon>
-
-          <DesktopIcon label="Spreadsheet" subtitle="Coming soon" disabled>
-            <FileSpreadsheet className="h-7 w-7 text-white/90" strokeWidth={1.75} />
-          </DesktopIcon>
-
-          <DesktopIcon label="AI Assistant" subtitle="Coming soon" disabled>
-            <Bot className="h-7 w-7 text-white/90" strokeWidth={1.75} />
-          </DesktopIcon>
+          <section>
+            <h2 className="mb-2 px-2 text-xs text-[var(--desk-text-muted)]">Coming soon</h2>
+            <div className="flex flex-wrap gap-2">
+              <DesktopIcon label="Mail" disabled>
+                <Mail {...iconProps} />
+              </DesktopIcon>
+              <DesktopIcon label="Chat" disabled>
+                <MessageSquare {...iconProps} />
+              </DesktopIcon>
+              <DesktopIcon label="Spreadsheet" disabled>
+                <FileSpreadsheet {...iconProps} />
+              </DesktopIcon>
+              <DesktopIcon label="AI Assistant" disabled>
+                <Bot {...iconProps} />
+              </DesktopIcon>
+            </div>
+          </section>
         </div>
+
+        <aside className="max-w-[420px]">
+          <h2 className="mb-3 text-xs text-[var(--desk-text-muted)]">Latest report</h2>
+          <StatusReportCard
+            onOpen={() =>
+              openWindow(
+                `/docs/${statusReportSummary.documentId}`,
+                'docs',
+                'Documents',
+              )
+            }
+          />
+        </aside>
       </main>
 
       {resetToast ? (
-        <div className="absolute bottom-20 left-1/2 z-20 -translate-x-1/2 rounded-lg bg-white px-4 py-2 text-sm font-medium text-[var(--text)] shadow-lg">
+        <div
+          role="status"
+          className="animate-enter absolute bottom-16 left-1/2 z-20 -translate-x-1/2 rounded-lg border border-[var(--desk-border)] bg-[var(--desk-raised)] px-4 py-2 text-sm text-[var(--desk-text)]"
+        >
           Demo data restored
         </div>
       ) : null}
 
-      <footer className="relative z-10 mx-3 mb-3 flex h-12 items-center justify-between rounded-xl bg-[var(--taskbar)] px-4 text-white shadow-lg ring-1 ring-white/10 backdrop-blur-md">
+      <footer className="flex h-12 items-center justify-between gap-4 border-t border-[var(--desk-border)] bg-[var(--desk-deep)] px-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent)] text-xs font-bold">
-            AM
+          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--desk-raised)] text-xs font-medium text-[var(--desk-text-secondary)]">
+            AR
           </div>
-          <div className="leading-tight">
-            <div className="text-sm font-medium">Project Manager</div>
-            <div className="text-[11px] text-white/65">Alex Rivera · Demo user</div>
+          <div className="leading-4">
+            <div className="text-[13px]">Alex Rivera</div>
+            <div className="text-xs text-[var(--desk-text-muted)]">Project manager · demo user</div>
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setConfirmReset(true)}
-          className="inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm text-white/90 hover:bg-white/10"
-        >
-          <RotateCcw className="h-4 w-4" />
-          Reset Demo
-        </button>
-
-        <div className="min-w-[110px] text-right leading-tight">
-          <div className="text-sm font-semibold tabular-nums">{clock.time}</div>
-          <div className="text-[11px] text-white/70">{clock.date}</div>
+        <div className="flex items-center gap-4">
+          <button
+            type="button"
+            onClick={() => setConfirmReset(true)}
+            className="inline-flex h-8 items-center gap-2 rounded-lg px-3 text-[13px] text-[var(--desk-text-secondary)] transition-colors duration-150 hover:bg-[var(--desk-raised)] hover:text-[var(--desk-text)]"
+          >
+            <RotateCcw className="h-4 w-4" strokeWidth={1.5} />
+            Reset demo
+          </button>
+          <div className="text-right font-mono leading-4 tabular-nums">
+            <div className="text-[13px]">{clock.time}</div>
+            <div className="text-xs text-[var(--desk-text-muted)]">{clock.date}</div>
+          </div>
         </div>
       </footer>
 
@@ -199,7 +254,7 @@ export function DesktopApp() {
         open={confirmReset}
         title="Reset demo data?"
         message="This restores the original seed documents and removes any documents you created. This cannot be undone."
-        confirmLabel="Reset Demo"
+        confirmLabel="Reset demo"
         onCancel={() => setConfirmReset(false)}
         onConfirm={handleReset}
       />

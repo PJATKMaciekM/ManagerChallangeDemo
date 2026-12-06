@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
+  ExternalLink,
   FilePlus2,
   FileText,
   Folder,
-  FolderOpen,
+  Layers,
   Pencil,
 } from 'lucide-react'
 import { PopupBlockedBanner } from '../../components/PopupBlockedBanner'
@@ -15,6 +16,42 @@ import {
   renameDocument,
 } from '../../services/documentService'
 import type { FolderId } from '../../types'
+
+function FolderButton({
+  active,
+  label,
+  count,
+  icon: Icon,
+  onClick,
+}: {
+  active: boolean
+  label: string
+  count: number
+  icon: typeof Folder
+  onClick: () => void
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-current={active ? 'true' : undefined}
+      className={`flex h-9 items-center gap-2.5 rounded-lg px-3 text-left text-sm transition-colors duration-150 ${
+        active
+          ? 'bg-[var(--raised)] font-medium text-[var(--text)] shadow-[inset_0_0_0_1px_var(--border)]'
+          : 'text-[var(--text-secondary)] hover:bg-[var(--raised)] hover:text-[var(--text)]'
+      }`}
+    >
+      <Icon
+        className={`h-4 w-4 shrink-0 ${active ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'}`}
+        strokeWidth={1.5}
+      />
+      <span className="flex-1 truncate">{label}</span>
+      <span className="font-mono text-xs font-normal text-[var(--text-muted)] tabular-nums">
+        {count}
+      </span>
+    </button>
+  )
+}
 
 export function FileManagerApp() {
   const { store, refresh } = useDemoStore()
@@ -44,6 +81,9 @@ export function FileManagerApp() {
 
   const folderName = (id: FolderId) =>
     store.folders.find((f) => f.id === id)?.name ?? id
+
+  const folderCount = (id: FolderId) =>
+    store.documents.filter((d) => d.folderId === id).length
 
   const openDoc = (id: string, title: string) => {
     const win = openAppWindow(`/docs/${id}`, 'docs')
@@ -77,94 +117,85 @@ export function FileManagerApp() {
     setRenamingId(null)
   }
 
+  const iconButton =
+    'inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors duration-150 hover:bg-[var(--raised)] hover:text-[var(--text)]'
+
   return (
     <div className="flex h-full min-h-screen bg-[var(--surface)] text-[var(--text)]">
-      <aside className="flex w-60 shrink-0 flex-col border-r border-[var(--border)] bg-white">
-        <div className="border-b border-[var(--border)] px-4 py-4">
-          <div className="flex items-center gap-2">
-            <FolderOpen className="h-5 w-5 text-[var(--accent)]" />
-            <h1 className="text-base font-semibold">File Manager</h1>
-          </div>
-          <p className="mt-1 text-xs text-[var(--text-muted)]">
-            Demo workspace files
-          </p>
+      <aside className="flex w-60 shrink-0 flex-col border-r border-[var(--border)] bg-[var(--surface-elevated)]">
+        <div className="flex h-14 items-center border-b border-[var(--border)] px-4">
+          <h1 className="text-[15px] font-medium">File Manager</h1>
         </div>
-        <nav className="flex flex-1 flex-col gap-1 p-3">
-          <button
-            type="button"
+        <nav className="flex flex-1 flex-col gap-0.5 p-2" aria-label="Folders">
+          <FolderButton
+            active={selectedFolder === 'all'}
+            label="All documents"
+            count={store.documents.length}
+            icon={Layers}
             onClick={() => setSelectedFolder('all')}
-            className={`flex items-center gap-2 rounded-lg px-3 py-2 text-left text-sm ${
-              selectedFolder === 'all'
-                ? 'bg-[var(--accent-soft)] font-medium text-[var(--accent)]'
-                : 'hover:bg-slate-50'
-            }`}
-          >
-            <Folder className="h-4 w-4" />
-            All documents
-          </button>
+          />
+          <h2 className="mt-4 mb-1 px-3 text-xs text-[var(--text-muted)]">Folders</h2>
           {store.folders.map((folder) => (
-            <button
+            <FolderButton
               key={folder.id}
-              type="button"
+              active={selectedFolder === folder.id}
+              label={folder.name}
+              count={folderCount(folder.id)}
+              icon={Folder}
               onClick={() => setSelectedFolder(folder.id)}
-              className={`flex items-center gap-2 rounded-lg px-3 py-2 text-left text-sm ${
-                selectedFolder === folder.id
-                  ? 'bg-[var(--accent-soft)] font-medium text-[var(--accent)]'
-                  : 'hover:bg-slate-50'
-              }`}
-            >
-              <Folder className="h-4 w-4" />
-              {folder.name}
-            </button>
+            />
           ))}
         </nav>
       </aside>
 
       <main className="flex min-w-0 flex-1 flex-col">
-        <div className="flex items-center justify-between gap-3 border-b border-[var(--border)] bg-white px-5 py-3">
-          <div>
-            <h2 className="text-sm font-semibold">
+        <div className="flex h-14 items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--surface-elevated)] px-6">
+          <div className="flex items-baseline gap-3">
+            <h2 className="text-[15px] font-medium">
               {selectedFolder === 'all'
                 ? 'All documents'
                 : folderName(selectedFolder)}
             </h2>
-            <p className="text-xs text-[var(--text-muted)]">
-              {documents.length} item{documents.length === 1 ? '' : 's'}
-            </p>
+            <span className="font-mono text-xs text-[var(--text-muted)] tabular-nums">
+              {documents.length} {documents.length === 1 ? 'document' : 'documents'}
+            </span>
           </div>
           <button
             type="button"
             onClick={handleCreate}
-            className="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-3 py-2 text-sm font-medium text-white hover:brightness-110"
+            className="inline-flex h-8 items-center gap-2 rounded-lg bg-[var(--accent)] px-3 text-sm font-medium text-white transition-colors duration-150 hover:bg-[var(--accent-hover)]"
           >
-            <FilePlus2 className="h-4 w-4" />
+            <FilePlus2 className="h-4 w-4" strokeWidth={1.5} />
             New document
           </button>
         </div>
 
-        <div className="flex-1 overflow-auto p-4">
-          <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-white">
+        <div className="flex-1 overflow-auto p-6">
+          <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)]">
             <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 text-xs uppercase tracking-wide text-[var(--text-muted)]">
-                <tr>
-                  <th className="px-4 py-3 font-medium">Name</th>
-                  <th className="hidden px-4 py-3 font-medium sm:table-cell">
-                    Folder
+              <thead className="text-xs text-[var(--text-muted)]">
+                <tr className="h-10">
+                  <th className="px-4 font-normal">Name</th>
+                  <th className="hidden px-4 font-normal sm:table-cell">Folder</th>
+                  <th className="px-4 font-normal">Modified</th>
+                  <th className="w-24 px-4 font-normal">
+                    <span className="sr-only">Actions</span>
                   </th>
-                  <th className="px-4 py-3 font-medium">Modified</th>
-                  <th className="px-4 py-3 font-medium">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {documents.map((doc) => (
                   <tr
                     key={doc.id}
-                    className="border-t border-[var(--border)] hover:bg-slate-50/80"
+                    className="group h-12 border-t border-[var(--border)] transition-colors duration-150 hover:bg-[var(--surface)]"
                     onDoubleClick={() => openDoc(doc.id, doc.title)}
                   >
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-2">
-                        <FileText className="h-4 w-4 shrink-0 text-[var(--accent)]" />
+                    <td className="px-4">
+                      <div className="flex items-center gap-2.5">
+                        <FileText
+                          className="h-4 w-4 shrink-0 text-[var(--text-muted)]"
+                          strokeWidth={1.5}
+                        />
                         {renamingId === doc.id ? (
                           <input
                             autoFocus
@@ -175,12 +206,13 @@ export function FileManagerApp() {
                               if (e.key === 'Enter') commitRename()
                               if (e.key === 'Escape') setRenamingId(null)
                             }}
-                            className="w-full rounded border border-[var(--border)] px-2 py-1 text-sm"
+                            aria-label="Document name"
+                            className="h-8 w-full rounded-md border border-[var(--border-strong)] px-2 text-sm outline-none focus:border-[var(--accent)]"
                           />
                         ) : (
                           <button
                             type="button"
-                            className="text-left font-medium hover:text-[var(--accent)]"
+                            className="text-left font-medium transition-colors duration-150 hover:text-[var(--accent)]"
                             onClick={() => openDoc(doc.id, doc.title)}
                           >
                             {doc.title}
@@ -188,28 +220,31 @@ export function FileManagerApp() {
                         )}
                       </div>
                     </td>
-                    <td className="hidden px-4 py-3 text-[var(--text-muted)] sm:table-cell">
+                    <td className="hidden px-4 text-[var(--text-secondary)] sm:table-cell">
                       {folderName(doc.folderId)}
                     </td>
-                    <td className="px-4 py-3 text-[var(--text-muted)]">
+                    <td className="px-4 font-mono text-xs whitespace-nowrap text-[var(--text-secondary)] tabular-nums">
                       {formatDateTime(doc.updatedAt)}
                     </td>
-                    <td className="px-4 py-3">
-                      <div className="flex gap-2">
+                    <td className="px-4">
+                      <div className="flex justify-end gap-1">
                         <button
                           type="button"
+                          title="Open in new window"
+                          aria-label={`Open ${doc.title}`}
                           onClick={() => openDoc(doc.id, doc.title)}
-                          className="rounded-md border border-[var(--border)] px-2 py-1 text-xs font-medium hover:bg-white"
+                          className={iconButton}
                         >
-                          Open
+                          <ExternalLink className="h-4 w-4" strokeWidth={1.5} />
                         </button>
                         <button
                           type="button"
                           title="Rename"
+                          aria-label={`Rename ${doc.title}`}
                           onClick={() => startRename(doc.id, doc.title)}
-                          className="inline-flex items-center rounded-md border border-[var(--border)] px-2 py-1 text-xs hover:bg-white"
+                          className={iconButton}
                         >
-                          <Pencil className="h-3.5 w-3.5" />
+                          <Pencil className="h-4 w-4" strokeWidth={1.5} />
                         </button>
                       </div>
                     </td>
@@ -219,9 +254,9 @@ export function FileManagerApp() {
                   <tr>
                     <td
                       colSpan={4}
-                      className="px-4 py-10 text-center text-sm text-[var(--text-muted)]"
+                      className="px-4 py-12 text-center text-sm text-[var(--text-muted)]"
                     >
-                      No documents in this folder.
+                      No documents in this folder yet
                     </td>
                   </tr>
                 ) : null}
@@ -229,7 +264,7 @@ export function FileManagerApp() {
             </table>
           </div>
           <p className="mt-3 text-xs text-[var(--text-muted)]">
-            Tip: double-click a document to open it in a new window.
+            Double-click a row to open it in a new window
           </p>
         </div>
       </main>

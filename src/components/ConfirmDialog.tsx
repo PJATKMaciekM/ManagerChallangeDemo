@@ -1,3 +1,5 @@
+import { useEffect } from 'react'
+
 interface ConfirmDialogProps {
   open: boolean
   title: string
@@ -15,33 +17,48 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCancel()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open, onCancel])
+
   if (!open) return null
 
   return (
     <div
       role="alertdialog"
+      aria-modal="true"
       aria-labelledby="confirm-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+      className="animate-fade fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      onClick={onCancel}
     >
-      <div className="w-full max-w-md rounded-xl bg-white p-5 shadow-xl">
-        <h2 id="confirm-title" className="text-lg font-semibold text-[var(--text)]">
+      <div
+        className="animate-enter w-full max-w-md rounded-xl bg-[var(--surface-elevated)] p-5 text-[var(--text)] shadow-[0_8px_24px_rgba(0,0,0,0.12)]"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <h2 id="confirm-title" className="text-base font-medium">
           {title}
         </h2>
-        <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
+        <p className="mt-2 text-sm leading-5 text-[var(--text-secondary)]">
           {message}
         </p>
-        <div className="mt-4 flex justify-end gap-2">
+        <div className="mt-5 flex justify-end gap-2">
           <button
             type="button"
+            autoFocus
             onClick={onCancel}
-            className="rounded-lg border border-[var(--border)] bg-white px-4 py-2 text-sm font-medium text-[var(--text)] hover:bg-slate-50"
+            className="h-9 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-4 text-sm font-medium transition-colors duration-150 hover:bg-[var(--raised)]"
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className="rounded-lg bg-[var(--danger)] px-4 py-2 text-sm font-medium text-white hover:brightness-110"
+            className="h-9 rounded-lg bg-[var(--danger)] px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-[var(--danger-hover)]"
           >
             {confirmLabel}
           </button>

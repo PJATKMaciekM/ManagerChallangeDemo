@@ -645,6 +645,17 @@ export const seedDocuments: DocumentRecord[] = [
   },
 ]
 
+// Must stay in sync with the text of `doc-project-status` above.
+export const statusReportSummary = {
+  documentId: 'doc-project-status',
+  project: 'Customer Insights Portal',
+  sprint: 'Sprint 14',
+  completion: 72,
+  release: '18 Apr',
+  widgets: '5 of 7',
+  openRisks: 2,
+}
+
 export function createSeedStore(): DemoStore {
   return {
     version: STORE_VERSION,

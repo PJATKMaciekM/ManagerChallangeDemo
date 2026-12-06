@@ -15,6 +15,7 @@ import {
   Strikethrough,
   Undo2,
 } from 'lucide-react'
+import { folders } from '../../data/seed'
 import { countWordsFromText } from '../../lib/windows'
 import {
   createDocument,
@@ -42,10 +43,12 @@ function ToolbarButton({
       type="button"
       title={title}
       onClick={onClick}
-      className={`inline-flex h-8 w-8 items-center justify-center rounded-md ${
+      aria-label={title}
+      aria-pressed={active}
+      className={`inline-flex h-8 w-8 items-center justify-center rounded-md transition-colors duration-150 ${
         active
-          ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
-          : 'text-[var(--text-muted)] hover:bg-slate-100 hover:text-[var(--text)]'
+          ? 'bg-[var(--raised)] text-[var(--text)] shadow-[inset_0_0_0_1px_var(--border)]'
+          : 'text-[var(--text-muted)] hover:bg-[var(--raised)] hover:text-[var(--text)]'
       }`}
     >
       {children}
@@ -110,7 +113,7 @@ export function DocumentsApp() {
       editorProps: {
         attributes: {
           class:
-            'ProseMirror min-h-[620px] px-12 py-10 text-[15px] leading-7 text-[var(--text)]',
+            'ProseMirror min-h-[620px] px-16 py-12 text-[15px] leading-7 text-[var(--text)]',
         },
       },
       onUpdate: ({ editor: ed }) => {
@@ -239,16 +242,16 @@ export function DocumentsApp() {
 
   if (missing) {
     return (
-      <div className="flex h-full min-h-screen items-center justify-center bg-[var(--surface)] p-6">
-        <div className="max-w-md rounded-xl border border-[var(--border)] bg-white p-6 text-center shadow-sm">
-          <h1 className="text-lg font-semibold">Document not found</h1>
-          <p className="mt-2 text-sm text-[var(--text-muted)]">
-            This document may have been removed by Reset Demo.
+      <div className="flex h-full min-h-screen items-center justify-center bg-[var(--bg)] p-6">
+        <div className="animate-enter w-full max-w-sm rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] p-6 text-center">
+          <h1 className="text-base font-medium">Document not found</h1>
+          <p className="mt-2 text-sm text-[var(--text-secondary)]">
+            It may have been removed when the demo was reset.
           </p>
           <button
             type="button"
             onClick={handleNew}
-            className="mt-4 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white"
+            className="mt-5 h-9 rounded-lg bg-[var(--accent)] px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-[var(--accent-hover)]"
           >
             Create new document
           </button>
@@ -259,19 +262,23 @@ export function DocumentsApp() {
 
   if (!doc) {
     return (
-      <div className="flex h-full min-h-screen items-center justify-center bg-[var(--surface)] text-sm text-[var(--text-muted)]">
+      <div className="flex h-full min-h-screen items-center justify-center bg-[var(--bg)] text-sm text-[var(--text-muted)]">
         Loading document…
       </div>
     )
   }
 
+  const folderName = folders.find((f) => f.id === doc.folderId)?.name
+
   return (
-    <div className="flex h-full min-h-screen flex-col bg-[#e9edf2]">
-      <header className="border-b border-[var(--border)] bg-white">
-        <div className="flex flex-wrap items-center gap-3 px-4 py-3">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent)] text-white">
-            <Save className="h-4 w-4" />
-          </div>
+    <div className="flex h-full min-h-screen flex-col bg-[var(--bg)]">
+      <header className="border-b border-[var(--border)] bg-[var(--surface-elevated)]">
+        <div className="flex h-14 items-center gap-3 px-4">
+          {folderName ? (
+            <span className="hidden shrink-0 text-sm text-[var(--text-muted)] sm:inline">
+              {folderName} /
+            </span>
+          ) : null}
           <input
             value={title}
             onChange={(e) => {
@@ -284,16 +291,19 @@ export function DocumentsApp() {
                 e.currentTarget.blur()
               }
             }}
-            className="min-w-[200px] flex-1 border-0 bg-transparent text-lg font-semibold text-[var(--text)] outline-none"
+            className="h-8 min-w-0 flex-1 rounded-md border-0 bg-transparent px-1 -mx-1 text-[15px] font-medium text-[var(--text)] outline-none transition-colors duration-150 hover:bg-[var(--raised)] focus:bg-[var(--raised)]"
             aria-label="Document title"
           />
           <span
-            className={`text-xs font-medium ${
+            role="status"
+            className={`shrink-0 text-xs ${
               saveStatus === 'unsaved'
-                ? 'text-amber-700'
+                ? 'text-[var(--warning)]'
                 : saveStatus === 'error'
                   ? 'text-[var(--danger)]'
-                  : 'text-[var(--success)]'
+                  : saveStatus === 'saved'
+                    ? 'text-[var(--success)]'
+                    : 'text-[var(--text-muted)]'
             }`}
           >
             {statusLabel}
@@ -301,41 +311,41 @@ export function DocumentsApp() {
           <button
             type="button"
             onClick={handleNew}
-            className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-sm font-medium hover:bg-slate-50"
+            className="h-8 shrink-0 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-3 text-sm font-medium transition-colors duration-150 hover:bg-[var(--raised)]"
           >
             New
           </button>
           <button
             type="button"
             onClick={handleSave}
-            className="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-3 py-1.5 text-sm font-medium text-white hover:brightness-110"
+            className="inline-flex h-8 shrink-0 items-center gap-2 rounded-lg bg-[var(--accent)] px-3 text-sm font-medium text-white transition-colors duration-150 hover:bg-[var(--accent-hover)]"
           >
-            <Save className="h-4 w-4" />
+            <Save className="h-4 w-4" strokeWidth={1.5} />
             Save
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1 border-t border-[var(--border)] px-3 py-2">
+        <div className="flex flex-wrap items-center gap-0.5 border-t border-[var(--border)] px-3 py-1.5">
           <ToolbarButton
             title="Bold"
             active={Boolean(editor?.isActive('bold'))}
             onClick={() => editor?.chain().focus().toggleBold().run()}
           >
-            <Bold className="h-4 w-4" />
+            <Bold className="h-4 w-4" strokeWidth={1.5} />
           </ToolbarButton>
           <ToolbarButton
             title="Italic"
             active={Boolean(editor?.isActive('italic'))}
             onClick={() => editor?.chain().focus().toggleItalic().run()}
           >
-            <Italic className="h-4 w-4" />
+            <Italic className="h-4 w-4" strokeWidth={1.5} />
           </ToolbarButton>
           <ToolbarButton
             title="Strikethrough"
             active={Boolean(editor?.isActive('strike'))}
             onClick={() => editor?.chain().focus().toggleStrike().run()}
           >
-            <Strikethrough className="h-4 w-4" />
+            <Strikethrough className="h-4 w-4" strokeWidth={1.5} />
           </ToolbarButton>
           <div className="mx-1 h-5 w-px bg-[var(--border)]" />
           <ToolbarButton
@@ -345,7 +355,7 @@ export function DocumentsApp() {
               editor?.chain().focus().toggleHeading({ level: 1 }).run()
             }
           >
-            <Heading1 className="h-4 w-4" />
+            <Heading1 className="h-4 w-4" strokeWidth={1.5} />
           </ToolbarButton>
           <ToolbarButton
             title="Heading 2"
@@ -354,7 +364,7 @@ export function DocumentsApp() {
               editor?.chain().focus().toggleHeading({ level: 2 }).run()
             }
           >
-            <Heading2 className="h-4 w-4" />
+            <Heading2 className="h-4 w-4" strokeWidth={1.5} />
           </ToolbarButton>
           <ToolbarButton
             title="Heading 3"
@@ -363,7 +373,7 @@ export function DocumentsApp() {
               editor?.chain().focus().toggleHeading({ level: 3 }).run()
             }
           >
-            <Heading3 className="h-4 w-4" />
+            <Heading3 className="h-4 w-4" strokeWidth={1.5} />
           </ToolbarButton>
           <div className="mx-1 h-5 w-px bg-[var(--border)]" />
           <ToolbarButton
@@ -371,40 +381,40 @@ export function DocumentsApp() {
             active={Boolean(editor?.isActive('bulletList'))}
             onClick={() => editor?.chain().focus().toggleBulletList().run()}
           >
-            <List className="h-4 w-4" />
+            <List className="h-4 w-4" strokeWidth={1.5} />
           </ToolbarButton>
           <ToolbarButton
             title="Numbered list"
             active={Boolean(editor?.isActive('orderedList'))}
             onClick={() => editor?.chain().focus().toggleOrderedList().run()}
           >
-            <ListOrdered className="h-4 w-4" />
+            <ListOrdered className="h-4 w-4" strokeWidth={1.5} />
           </ToolbarButton>
           <div className="mx-1 h-5 w-px bg-[var(--border)]" />
           <ToolbarButton
             title="Undo"
             onClick={() => editor?.chain().focus().undo().run()}
           >
-            <Undo2 className="h-4 w-4" />
+            <Undo2 className="h-4 w-4" strokeWidth={1.5} />
           </ToolbarButton>
           <ToolbarButton
             title="Redo"
             onClick={() => editor?.chain().focus().redo().run()}
           >
-            <Redo2 className="h-4 w-4" />
+            <Redo2 className="h-4 w-4" strokeWidth={1.5} />
           </ToolbarButton>
-          <div className="ml-auto pr-2 text-xs text-[var(--text-muted)]">
+          <div className="ml-auto pr-2 font-mono text-xs text-[var(--text-muted)] tabular-nums">
             {wordCount} {wordCount === 1 ? 'word' : 'words'}
           </div>
         </div>
       </header>
 
-      <main className="flex-1 overflow-auto px-4 py-6 md:px-8">
-        <div className="mx-auto min-h-[700px] max-w-[816px] rounded-sm bg-white shadow-[0_1px_3px_rgba(0,0,0,0.08),0_8px_24px_rgba(30,50,80,0.08)]">
+      <main className="flex-1 overflow-auto px-4 py-8 md:px-8">
+        <div className="mx-auto min-h-[700px] max-w-[816px] rounded bg-[var(--paper)] shadow-[0_1px_2px_rgba(0,0,0,0.05),0_8px_24px_rgba(0,0,0,0.06)]">
           {editor ? (
             <EditorContent editor={editor} />
           ) : (
-            <div className="px-12 py-10 text-sm text-[var(--text-muted)]">
+            <div className="px-16 py-12 text-sm text-[var(--text-muted)]">
               Loading editor…
             </div>
           )}
