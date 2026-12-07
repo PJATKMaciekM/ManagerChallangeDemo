@@ -6,11 +6,18 @@ const WINDOW_FEATURES: Record<AppWindowKind, string> = {
   activity: 'popup=yes,width=720,height=560,left=200,top=100',
 }
 
+/** Join an app path with Vite `base` (required for GitHub Pages project sites). */
+export function withBase(path: string): string {
+  const base = import.meta.env.BASE_URL
+  const normalized = path.startsWith('/') ? path.slice(1) : path
+  return `${base}${normalized}`
+}
+
 export function openAppWindow(
   path: string,
   kind: AppWindowKind,
 ): Window | null {
-  const url = new URL(path, window.location.origin).toString()
+  const url = new URL(withBase(path), window.location.origin).toString()
   return window.open(url, `_amc_${kind}_${Date.now()}`, WINDOW_FEATURES[kind])
 }
 

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { FilePlus2, FileText } from 'lucide-react'
 import { useDemoStore } from '../../hooks/useDemoStore'
-import { formatDateTime } from '../../lib/windows'
+import { formatDateTime, withBase } from '../../lib/windows'
 import { createDocument, logActivity } from '../../services/documentService'
 import type { FolderId } from '../../types'
 
@@ -29,7 +29,7 @@ export function DocumentsHomeApp() {
     store.folders.find((f) => f.id === id)?.name ?? id
 
   const openDoc = (id: string) => {
-    window.location.assign(`/docs/${id}`)
+    window.location.assign(withBase(`/docs/${id}`))
   }
 
   const handleNew = () => {

@@ -18,7 +18,7 @@ import {
   Undo2,
 } from 'lucide-react'
 import { folders } from '../../data/seed'
-import { countWordsFromText, pluralPl } from '../../lib/windows'
+import { countWordsFromText, pluralPl, withBase } from '../../lib/windows'
 import {
   MAX_DOCUMENT_TITLE_LENGTH,
   createDocument,
@@ -242,7 +242,7 @@ export function DocumentsApp() {
     const created = createDocument({
       folderId: doc?.folderId ?? 'project-management',
     })
-    window.location.assign(`/docs/${created.id}`)
+    window.location.assign(withBase(`/docs/${created.id}`))
   }
 
   const statusLabel = useMemo(() => {
@@ -271,7 +271,7 @@ export function DocumentsApp() {
           <div className="mt-5 flex justify-center gap-2">
             <button
               type="button"
-              onClick={() => window.location.assign('/docs')}
+              onClick={() => window.location.assign(withBase('/docs'))}
               className="h-9 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-4 text-sm font-medium transition-colors duration-150 hover:bg-[var(--raised)]"
             >
               Wszystkie dokumenty
@@ -305,7 +305,7 @@ export function DocumentsApp() {
         <div className="flex h-14 items-center gap-3 px-4">
           <button
             type="button"
-            onClick={() => window.location.assign('/docs')}
+            onClick={() => window.location.assign(withBase('/docs'))}
             title="Wszystkie dokumenty"
             aria-label="Wszystkie dokumenty"
             className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors duration-150 hover:bg-[var(--raised)] hover:text-[var(--text)]"
