@@ -16,7 +16,7 @@ function Bootstrap({ children }: { children: React.ReactNode }) {
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename="/ManagerChallangeDemo">
       <Bootstrap>
         <Routes>
           <Route path="/" element={<DesktopApp />} />

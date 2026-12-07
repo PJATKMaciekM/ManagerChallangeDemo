@@ -2,6 +2,8 @@
 
 Small Proof of Concept of a virtual manager workspace: a desktop shell opens **Documents** (Tiptap) and **File Manager** in real browser windows via `window.open()`, with all data in `localStorage`. No backend and no AI.
 
+**Live demo:** [https://pjatkmaciekm.github.io/ManagerChallangeDemo/](https://pjatkmaciekm.github.io/ManagerChallangeDemo/)
+
 ## Stack
 
 - React + TypeScript + Vite
@@ -28,7 +30,7 @@ npm install
 npm run dev
 ```
 
-Open the URL printed by Vite (usually `http://localhost:5173`). Keep the desktop tab open and allow pop-ups for this origin so apps can open in separate windows.
+Open the URL printed by Vite. With `base: '/ManagerChallangeDemo/'`, that is usually `http://localhost:5173/ManagerChallangeDemo/`. Keep the desktop tab open and allow pop-ups for this origin so apps can open in separate windows.
 
 ## Production build
 
@@ -36,6 +38,14 @@ Open the URL printed by Vite (usually `http://localhost:5173`). Keep the desktop
 npm run build
 npm run preview
 ```
+
+`dist/` is **build output** from `npm run build` (gitignored). Do not treat it as a source folder; CI builds it on every deploy.
+
+## Deploy (GitHub Pages)
+
+On every push to `main`, [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml) builds the app and deploys the `dist/` artifact with the official Pages actions.
+
+**One-time setup** (repo owner): **Settings → Pages → Build and deployment → Source = GitHub Actions**. After that, merges to `main` publish to the live URL above.
 
 ## Features
 
