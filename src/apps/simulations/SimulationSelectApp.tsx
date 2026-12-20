@@ -127,9 +127,10 @@ export function SimulationSelectApp() {
           <>
             <p>{selected?.description}</p>
             <p className="text-[var(--text)]">
-              Uruchomienie środowiska rozpoczyna czas dostępu. W pełnej wersji
-              czas na wykonanie zadania będzie ograniczony licznikiem
+              Uruchomienie środowiska rozpoczyna czas dostępu. Na pulpicie
+              pojawi się zegar z pozostałym czasem
               {selected ? ` (${minutesLabel(selected.timeLimitMinutes)})` : ''}.
+              Odświeżenie strony nie restartuje licznika.
             </p>
           </>
         }

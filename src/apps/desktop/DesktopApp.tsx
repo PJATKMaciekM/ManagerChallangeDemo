@@ -12,14 +12,17 @@ import {
   RotateCcw,
 } from 'lucide-react'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
+import { NoticeDialog } from '../../components/NoticeDialog'
 import { PopupBlockedBanner } from '../../components/PopupBlockedBanner'
+import { SimulationTimer } from '../../components/SimulationTimer'
 import { statusReportSummary } from '../../data/seed'
 import { useNavigate } from 'react-router-dom'
 import { useDemoStore } from '../../hooks/useDemoStore'
+import { useRemainingTime } from '../../hooks/useRemainingTime'
 import { useSession } from '../../hooks/useSession'
 import { formatClock, formatDateTime, openAppWindow } from '../../lib/windows'
 import { logActivity, resetDemo } from '../../services/documentService'
-import { logout } from '../../services/sessionService'
+import { acknowledgeExpiryNotice, logout } from '../../services/sessionService'
 
 interface DesktopIconProps {
   label: string
@@ -116,17 +119,34 @@ export function DesktopApp() {
   const [popupBlocked, setPopupBlocked] = useState(false)
   const [confirmReset, setConfirmReset] = useState(false)
   const [confirmLogout, setConfirmLogout] = useState(false)
-  const { session } = useSession()
+  const { session, run } = useSession()
+  const remainingMs = useRemainingTime(run)
   const navigate = useNavigate()
   const [resetToast, setResetToast] = useState(false)
 
   useEffect(() => {
     document.title = 'AI Manager Challenge — Pulpit'
-    const id = window.setInterval(() => setNow(new Date()), 1000)
-    return () => window.clearInterval(id)
+    const tick = () => setNow(new Date())
+    const id = window.setInterval(tick, 1000)
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') tick()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    window.addEventListener('focus', tick)
+    return () => {
+      window.clearInterval(id)
+      document.removeEventListener('visibilitychange', onVisible)
+      window.removeEventListener('focus', tick)
+    }
   }, [])
 
   const clock = formatClock(now)
+  const showExpiryNotice =
+    remainingMs === 0 && Boolean(run) && !run?.expiryNoticeShownAt
+
+  const dismissExpiryNotice = () => {
+    acknowledgeExpiryNotice()
+  }
 
   const openWindow = (
     path: string,
@@ -155,14 +175,21 @@ export function DesktopApp() {
 
   return (
     <div className="relative flex h-full min-h-screen flex-col bg-[var(--desk)] text-[var(--desk-text)]">
-      <header className="flex items-baseline justify-between gap-4 px-8 pt-8">
-        <div>
+      <header className="flex items-start justify-between gap-4 px-6 pt-8 md:px-8">
+        <div className="min-w-0">
           <p className="text-lg leading-none font-medium">AI Manager Challenge</p>
           <p className="mt-2 text-sm text-[var(--desk-text-secondary)]">
             Przestrzeń pracy managera · Solution
           </p>
         </div>
-        <span className="font-mono text-xs text-[var(--desk-text-muted)]">Demo</span>
+        <div className="flex shrink-0 items-start gap-4">
+          {remainingMs !== null ? (
+            <SimulationTimer remainingMs={remainingMs} />
+          ) : null}
+          <span className="pt-0.5 font-mono text-xs text-[var(--desk-text-muted)]">
+            Demo
+          </span>
+        </div>
       </header>
 
       <main className="animate-enter grid flex-1 content-start gap-12 px-6 py-10 md:grid-cols-[1fr_minmax(320px,380px)] md:px-8 lg:gap-16">
@@ -293,6 +320,13 @@ export function DesktopApp() {
         confirmLabel="Wyloguj"
         onCancel={() => setConfirmLogout(false)}
         onConfirm={handleLogout}
+      />
+      <NoticeDialog
+        open={showExpiryNotice}
+        title="Symulacja zakończona"
+        message="Czas na tę symulację minął. Możesz zamknąć ten komunikat i dalej korzystać z pulpitu."
+        actionLabel="Zamknij"
+        onClose={dismissExpiryNotice}
       />
     </div>
   )

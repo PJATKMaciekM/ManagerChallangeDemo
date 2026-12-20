@@ -58,12 +58,12 @@ Entering the site goes through a short flow before the desktop:
 4. **Start confirmation** popup: starting a simulation records the start of access time.
 5. **Desktop** (`/pulpit`).
 
-Session and run state live in `localStorage` (`ai-manager-challenge:session`, `ai-manager-challenge:simulation-run`), so app windows opened from the desktop never ask for a login. **Wyloguj** ends the session and the run but keeps documents and sheets; open app windows switch to a "session ended" notice. **Reset Demo** restores documents and sheets only and keeps the session and the access start time. The run stores `startedAt`, and each simulation has `timeLimitMinutes` (30 for Demo) for a future timer; no timer is shown yet.
+Session and run state live in `localStorage` (`ai-manager-challenge:session`, `ai-manager-challenge:simulation-run`), so app windows opened from the desktop never ask for a login. **Wyloguj** ends the session and the run but keeps documents and sheets; open app windows switch to a "session ended" notice. **Reset Demo** restores documents and sheets only and keeps the session and the access start time. The run stores `startedAt`, and each simulation has `timeLimitMinutes` (30 for Demo). After start, the desktop shows a remaining-time clock counted from `startedAt`, so a refresh or a closed tab does not reset it. When remaining time reaches zero, the desktop shows the notice **Symulacja zakończona** once. Dismissing it leaves the desktop visible with the clock at `00:00`; apps stay usable.
 
 ## Features
 
 - Demo login, instructions page and simulation selection before the desktop
-- Virtual desktop with branding, taskbar clock, demo user, and **Reset Demo**
+- Virtual desktop with branding, remaining-time simulation clock, taskbar clock, demo user, and **Reset Demo**
 - Native multi-window apps: File Manager, Documents, Spreadsheet, Activity Log
 - Tiptap editor: bold/italic/strike, headings, lists, undo/redo, rename, save status, autosave, word count
 - Spreadsheet: open, edit cells, resize / insert columns, formulas (`SUM`, `AVERAGE`, `MIN`, `MAX`, `COUNT`), rename, save status, autosave

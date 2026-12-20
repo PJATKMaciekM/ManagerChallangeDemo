@@ -119,9 +119,10 @@ export function InstructionsApp() {
 
           <Section title="Czas dostępu">
             <p>
-              Rozpoczęcie symulacji uruchamia czas dostępu. W pełnej wersji czas
-              na wykonanie zadania będzie ograniczony licznikiem, więc zacznij,
-              gdy masz chwilę na spokojną pracę.
+              Rozpoczęcie symulacji uruchamia czas dostępu. Na pulpicie pojawi
+              się zegar z pozostałym czasem. Odświeżenie karty nie restartuje
+              licznika. Gdy czas minie, zobaczysz komunikat „Symulacja
+              zakończona”. Pulpit i aplikacje pozostają wtedy dostępne.
             </p>
           </Section>
 
