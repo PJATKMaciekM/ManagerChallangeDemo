@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ExternalLink,
   FilePlus2,
+  FileSpreadsheet,
   FileText,
   Folder,
   Layers,
@@ -15,8 +16,25 @@ import {
   createDocument,
   logActivity,
   renameDocument,
+  renameSpreadsheet,
 } from '../../services/documentService'
 import type { FolderId } from '../../types'
+
+type FileItem =
+  | {
+      kind: 'document'
+      id: string
+      title: string
+      folderId: FolderId
+      updatedAt: string
+    }
+  | {
+      kind: 'spreadsheet'
+      id: string
+      title: string
+      folderId: FolderId
+      updatedAt: string
+    }
 
 function FolderButton({
   active,
@@ -69,22 +87,36 @@ export function FileManagerApp() {
     logActivity('open_app', 'Otwarto: Pliki')
   }, [])
 
-  const documents = useMemo(() => {
-    const list =
-      selectedFolder === 'all'
-        ? store.documents
-        : store.documents.filter((d) => d.folderId === selectedFolder)
-    return [...list].sort(
+  const files = useMemo(() => {
+    const documents: FileItem[] = store.documents.map((doc) => ({
+      kind: 'document',
+      id: doc.id,
+      title: doc.title,
+      folderId: doc.folderId,
+      updatedAt: doc.updatedAt,
+    }))
+    const spreadsheets: FileItem[] = store.spreadsheets.map((sheet) => ({
+      kind: 'spreadsheet',
+      id: sheet.id,
+      title: sheet.title,
+      folderId: sheet.folderId,
+      updatedAt: sheet.updatedAt,
+    }))
+    const list = [...documents, ...spreadsheets].filter(
+      (item) => selectedFolder === 'all' || item.folderId === selectedFolder,
+    )
+    return list.sort(
       (a, b) =>
         new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
     )
-  }, [store.documents, selectedFolder])
+  }, [store.documents, store.spreadsheets, selectedFolder])
 
   const folderName = (id: FolderId) =>
     store.folders.find((f) => f.id === id)?.name ?? id
 
   const folderCount = (id: FolderId) =>
-    store.documents.filter((d) => d.folderId === id).length
+    store.documents.filter((d) => d.folderId === id).length +
+    store.spreadsheets.filter((s) => s.folderId === id).length
 
   const openDoc = (id: string, title: string) => {
     const win = openAppWindow(`/docs/${id}`, 'docs')
@@ -93,6 +125,23 @@ export function FileManagerApp() {
       return
     }
     logActivity('open_document', `Otwarto „${title}”`)
+  }
+
+  const openSheet = (id: string, title: string) => {
+    const win = openAppWindow(`/sheets/${id}`, 'sheets')
+    if (!win) {
+      setPopupBlocked(true)
+      return
+    }
+    logActivity('open_spreadsheet', `Otwarto arkusz „${title}”`)
+  }
+
+  const openItem = (item: FileItem) => {
+    if (item.kind === 'spreadsheet') {
+      openSheet(item.id, item.title)
+      return
+    }
+    openDoc(item.id, item.title)
   }
 
   const handleCreate = () => {
@@ -112,7 +161,12 @@ export function FileManagerApp() {
     if (!renamingId) return
     const next = renameValue.trim()
     if (next) {
-      renameDocument(renamingId, next)
+      const item = files.find((file) => file.id === renamingId)
+      if (item?.kind === 'spreadsheet') {
+        renameSpreadsheet(renamingId, next)
+      } else {
+        renameDocument(renamingId, next)
+      }
       refresh()
     }
     setRenamingId(null)
@@ -130,8 +184,8 @@ export function FileManagerApp() {
         <nav className="flex flex-1 flex-col gap-0.5 p-2" aria-label="Foldery">
           <FolderButton
             active={selectedFolder === 'all'}
-            label="Wszystkie dokumenty"
-            count={store.documents.length}
+            label="Wszystkie pliki"
+            count={store.documents.length + store.spreadsheets.length}
             icon={Layers}
             onClick={() => setSelectedFolder('all')}
           />
@@ -154,12 +208,12 @@ export function FileManagerApp() {
           <div className="flex items-baseline gap-3">
             <h2 className="text-[15px] font-medium">
               {selectedFolder === 'all'
-                ? 'Wszystkie dokumenty'
+                ? 'Wszystkie pliki'
                 : folderName(selectedFolder)}
             </h2>
             <span className="font-mono text-xs text-[var(--text-muted)] tabular-nums">
-              {documents.length}{' '}
-              {pluralPl(documents.length, 'dokument', 'dokumenty', 'dokumentów')}
+              {files.length}{' '}
+              {pluralPl(files.length, 'plik', 'pliki', 'plików')}
             </span>
           </div>
           <button
@@ -186,19 +240,26 @@ export function FileManagerApp() {
                 </tr>
               </thead>
               <tbody>
-                {documents.map((doc) => (
+                {files.map((item) => (
                   <tr
-                    key={doc.id}
+                    key={`${item.kind}-${item.id}`}
                     className="group h-12 border-t border-[var(--border)] transition-colors duration-150 hover:bg-[var(--surface)]"
-                    onDoubleClick={() => openDoc(doc.id, doc.title)}
+                    onDoubleClick={() => openItem(item)}
                   >
                     <td className="px-4">
                       <div className="flex min-w-0 items-center gap-2.5">
-                        <FileText
-                          className="h-4 w-4 shrink-0 text-[var(--text-muted)]"
-                          strokeWidth={1.5}
-                        />
-                        {renamingId === doc.id ? (
+                        {item.kind === 'spreadsheet' ? (
+                          <FileSpreadsheet
+                            className="h-4 w-4 shrink-0 text-[var(--text-muted)]"
+                            strokeWidth={1.5}
+                          />
+                        ) : (
+                          <FileText
+                            className="h-4 w-4 shrink-0 text-[var(--text-muted)]"
+                            strokeWidth={1.5}
+                          />
+                        )}
+                        {renamingId === item.id ? (
                           <input
                             autoFocus
                             value={renameValue}
@@ -213,34 +274,38 @@ export function FileManagerApp() {
                               if (e.key === 'Enter') commitRename()
                               if (e.key === 'Escape') setRenamingId(null)
                             }}
-                            aria-label="Nazwa dokumentu"
+                            aria-label={
+                              item.kind === 'spreadsheet'
+                                ? 'Nazwa arkusza'
+                                : 'Nazwa dokumentu'
+                            }
                             className="h-8 w-full rounded-md border border-[var(--border-strong)] px-2 text-sm outline-none focus:border-[var(--accent)]"
                           />
                         ) : (
                           <button
                             type="button"
                             className="min-w-0 truncate text-left font-medium transition-colors duration-150 hover:text-[var(--accent)]"
-                            title={doc.title}
-                            onClick={() => openDoc(doc.id, doc.title)}
+                            title={item.title}
+                            onClick={() => openItem(item)}
                           >
-                            {doc.title}
+                            {item.title}
                           </button>
                         )}
                       </div>
                     </td>
                     <td className="hidden px-4 text-[var(--text-secondary)] sm:table-cell">
-                      {folderName(doc.folderId)}
+                      {folderName(item.folderId)}
                     </td>
                     <td className="px-4 font-mono text-xs whitespace-nowrap text-[var(--text-secondary)] tabular-nums">
-                      {formatDateTime(doc.updatedAt)}
+                      {formatDateTime(item.updatedAt)}
                     </td>
                     <td className="px-4">
                       <div className="flex justify-end gap-1">
                         <button
                           type="button"
                           title="Otwórz w nowym oknie"
-                          aria-label={`Otwórz ${doc.title}`}
-                          onClick={() => openDoc(doc.id, doc.title)}
+                          aria-label={`Otwórz ${item.title}`}
+                          onClick={() => openItem(item)}
                           className={iconButton}
                         >
                           <ExternalLink className="h-4 w-4" strokeWidth={1.5} />
@@ -248,8 +313,8 @@ export function FileManagerApp() {
                         <button
                           type="button"
                           title="Zmień nazwę"
-                          aria-label={`Zmień nazwę ${doc.title}`}
-                          onClick={() => startRename(doc.id, doc.title)}
+                          aria-label={`Zmień nazwę ${item.title}`}
+                          onClick={() => startRename(item.id, item.title)}
                           className={iconButton}
                         >
                           <Pencil className="h-4 w-4" strokeWidth={1.5} />
@@ -258,13 +323,13 @@ export function FileManagerApp() {
                     </td>
                   </tr>
                 ))}
-                {documents.length === 0 ? (
+                {files.length === 0 ? (
                   <tr>
                     <td
                       colSpan={4}
                       className="px-4 py-12 text-center text-sm text-[var(--text-muted)]"
                     >
-                      Brak dokumentów w tym folderze
+                      Brak plików w tym folderze
                     </td>
                   </tr>
                 ) : null}
@@ -272,7 +337,7 @@ export function FileManagerApp() {
             </table>
           </div>
           <p className="mt-3 text-xs text-[var(--text-muted)]">
-            Podwójne kliknięcie wiersza otwiera dokument w nowym oknie
+            Podwójne kliknięcie wiersza otwiera plik w nowym oknie
           </p>
         </div>
       </main>

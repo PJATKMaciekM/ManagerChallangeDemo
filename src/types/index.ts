@@ -19,10 +19,23 @@ export interface DocumentRecord {
   updatedAt: string
 }
 
+/** Univer workbook snapshot persisted as JSON. */
+export type SpreadsheetWorkbook = Record<string, unknown>
+
+export interface SpreadsheetRecord {
+  id: string
+  title: string
+  folderId: FolderId
+  workbook: SpreadsheetWorkbook
+  createdAt: string
+  updatedAt: string
+}
+
 export interface DemoStore {
   version: number
   folders: Folder[]
   documents: DocumentRecord[]
+  spreadsheets: SpreadsheetRecord[]
 }
 
 export type SaveStatus = 'idle' | 'saving' | 'saved' | 'unsaved' | 'error'
@@ -33,6 +46,10 @@ export type ActivityEventType =
   | 'create_document'
   | 'save_document'
   | 'rename_document'
+  | 'open_spreadsheet'
+  | 'create_spreadsheet'
+  | 'save_spreadsheet'
+  | 'rename_spreadsheet'
   | 'reset_demo'
 
 export interface ActivityEvent {

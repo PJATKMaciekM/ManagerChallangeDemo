@@ -1,6 +1,12 @@
-import type { DemoStore, DocumentRecord, Folder } from '../types'
+import type {
+  DemoStore,
+  DocumentRecord,
+  Folder,
+  SpreadsheetRecord,
+  SpreadsheetWorkbook,
+} from '../types'
 
-export const STORE_VERSION = 2
+export const STORE_VERSION = 3
 export const STORAGE_KEY = 'ai-manager-challenge:demo-store'
 export const ACTIVITY_KEY = 'ai-manager-challenge:activity-log'
 
@@ -656,10 +662,130 @@ export const statusReportSummary = {
   openRisks: 2,
 }
 
+function cell(value: string | number, formula?: string) {
+  if (formula) return { f: formula, v: value }
+  return typeof value === 'number' ? { v: value, t: 2 } : { v: value, t: 1 }
+}
+
+export function createEmptyWorkbook(name: string): SpreadsheetWorkbook {
+  const sheetId = 'sheet-1'
+  return {
+    id: `wb-${crypto.randomUUID()}`,
+    name,
+    appVersion: '1.6.3',
+    locale: 'plPL',
+    styles: {},
+    sheetOrder: [sheetId],
+    sheets: {
+      [sheetId]: {
+        id: sheetId,
+        name: 'Arkusz1',
+        rowCount: 80,
+        columnCount: 16,
+        cellData: {},
+        columnData: {
+          0: { w: 180 },
+          1: { w: 110 },
+          2: { w: 110 },
+          3: { w: 120 },
+        },
+      },
+    },
+  }
+}
+
+const budgetSheetId = 'sheet-budget'
+
+export const seedSpreadsheets: SpreadsheetRecord[] = [
+  {
+    id: 'sheet-sprint-budget',
+    title: 'Budżet sprintu',
+    folderId: 'reports',
+    createdAt: earlier,
+    updatedAt: now,
+    workbook: {
+      id: 'wb-sprint-budget',
+      name: 'Budżet sprintu',
+      appVersion: '1.6.3',
+      locale: 'plPL',
+      styles: {},
+      sheetOrder: [budgetSheetId],
+      sheets: {
+        [budgetSheetId]: {
+          id: budgetSheetId,
+          name: 'Budżet',
+          rowCount: 80,
+          columnCount: 16,
+          columnData: {
+            0: { w: 220 },
+            1: { w: 110 },
+            2: { w: 110 },
+            3: { w: 120 },
+          },
+          cellData: {
+            0: {
+              0: cell('Zadanie'),
+              1: cell('Godziny'),
+              2: cell('Stawka'),
+              3: cell('Koszt'),
+            },
+            1: {
+              0: cell('Przegląd API'),
+              1: cell(12),
+              2: cell(180),
+              3: cell(2160, '=B2*C2'),
+            },
+            2: {
+              0: cell('Widgety dashboardu'),
+              1: cell(18),
+              2: cell(160),
+              3: cell(2880, '=B3*C3'),
+            },
+            3: {
+              0: cell('Automatyzacja QA'),
+              1: cell(10),
+              2: cell(150),
+              3: cell(1500, '=B4*C4'),
+            },
+            4: {
+              0: cell('Przygotowanie UAT'),
+              1: cell(8),
+              2: cell(140),
+              3: cell(1120, '=B5*C5'),
+            },
+            6: {
+              0: cell('Suma godzin'),
+              1: cell(48, '=SUM(B2:B5)'),
+              3: cell(7660, '=SUM(D2:D5)'),
+            },
+            7: {
+              0: cell('Średnia godzin'),
+              1: cell(12, '=AVERAGE(B2:B5)'),
+            },
+            8: {
+              0: cell('Minimum'),
+              1: cell(8, '=MIN(B2:B5)'),
+            },
+            9: {
+              0: cell('Maksimum'),
+              1: cell(18, '=MAX(B2:B5)'),
+            },
+            10: {
+              0: cell('Liczba pozycji'),
+              1: cell(4, '=COUNT(B2:B5)'),
+            },
+          },
+        },
+      },
+    },
+  },
+]
+
 export function createSeedStore(): DemoStore {
   return {
     version: STORE_VERSION,
     folders: structuredClone(folders),
     documents: structuredClone(seedDocuments),
+    spreadsheets: structuredClone(seedSpreadsheets),
   }
 }

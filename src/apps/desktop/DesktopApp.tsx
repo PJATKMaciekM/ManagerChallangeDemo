@@ -121,7 +121,11 @@ export function DesktopApp() {
 
   const clock = formatClock(now)
 
-  const openWindow = (path: string, kind: 'files' | 'docs' | 'activity', label: string) => {
+  const openWindow = (
+    path: string,
+    kind: 'files' | 'docs' | 'sheets' | 'activity',
+    label: string,
+  ) => {
     const win = openAppWindow(path, kind)
     if (!win) {
       setPopupBlocked(true)
@@ -167,6 +171,12 @@ export function DesktopApp() {
                 <FolderOpen {...iconProps} />
               </DesktopIcon>
               <DesktopIcon
+                label="Arkusze"
+                onClick={() => openWindow('/sheets', 'sheets', 'Arkusze')}
+              >
+                <FileSpreadsheet {...iconProps} />
+              </DesktopIcon>
+              <DesktopIcon
                 label="Dziennik"
                 onClick={() => openWindow('/activity', 'activity', 'Dziennik Aktywności')}
               >
@@ -183,9 +193,6 @@ export function DesktopApp() {
               </DesktopIcon>
               <DesktopIcon label="Czat" disabled>
                 <MessageSquare {...iconProps} />
-              </DesktopIcon>
-              <DesktopIcon label="Arkusz" disabled>
-                <FileSpreadsheet {...iconProps} />
               </DesktopIcon>
               <DesktopIcon label="Asystent AI" disabled>
                 <Bot {...iconProps} />
@@ -253,7 +260,7 @@ export function DesktopApp() {
       <ConfirmDialog
         open={confirmReset}
         title="Zresetować dane demo?"
-        message="Przywróci to oryginalne dokumenty startowe i usunie wszystkie utworzone przez Ciebie. Tej operacji nie można cofnąć."
+        message="Przywróci to oryginalne dokumenty i arkusze startowe oraz usunie wszystkie utworzone przez Ciebie. Tej operacji nie można cofnąć."
         confirmLabel="Resetuj demo"
         onCancel={() => setConfirmReset(false)}
         onConfirm={handleReset}

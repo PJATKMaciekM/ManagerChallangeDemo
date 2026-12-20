@@ -1,8 +1,9 @@
-export type AppWindowKind = 'files' | 'docs' | 'activity'
+export type AppWindowKind = 'files' | 'docs' | 'sheets' | 'activity'
 
 const WINDOW_FEATURES: Record<AppWindowKind, string> = {
   files: 'popup=yes,width=960,height=700,left=80,top=60',
   docs: 'popup=yes,width=980,height=780,left=140,top=40',
+  sheets: 'popup=yes,width=1180,height=780,left=100,top=40',
   activity: 'popup=yes,width=720,height=560,left=200,top=100',
 }
 
