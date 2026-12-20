@@ -6,6 +6,7 @@ import {
   FolderOpen,
   FileText,
   History,
+  LogOut,
   Mail,
   MessageSquare,
   RotateCcw,
@@ -13,9 +14,12 @@ import {
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { PopupBlockedBanner } from '../../components/PopupBlockedBanner'
 import { statusReportSummary } from '../../data/seed'
+import { useNavigate } from 'react-router-dom'
 import { useDemoStore } from '../../hooks/useDemoStore'
+import { useSession } from '../../hooks/useSession'
 import { formatClock, formatDateTime, openAppWindow } from '../../lib/windows'
 import { logActivity, resetDemo } from '../../services/documentService'
+import { logout } from '../../services/sessionService'
 
 interface DesktopIconProps {
   label: string
@@ -111,6 +115,9 @@ export function DesktopApp() {
   const [now, setNow] = useState(() => new Date())
   const [popupBlocked, setPopupBlocked] = useState(false)
   const [confirmReset, setConfirmReset] = useState(false)
+  const [confirmLogout, setConfirmLogout] = useState(false)
+  const { session } = useSession()
+  const navigate = useNavigate()
   const [resetToast, setResetToast] = useState(false)
 
   useEffect(() => {
@@ -139,6 +146,11 @@ export function DesktopApp() {
     setConfirmReset(false)
     setResetToast(true)
     window.setTimeout(() => setResetToast(false), 2500)
+  }
+
+  const handleLogout = () => {
+    logout()
+    navigate('/login', { replace: true })
   }
 
   return (
@@ -227,12 +239,12 @@ export function DesktopApp() {
       <footer className="flex h-12 items-center justify-between gap-4 border-t border-[var(--desk-border)] bg-[var(--desk-deep)] px-4">
         <div className="flex items-center gap-3">
           <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--desk-raised)] text-xs font-medium text-[var(--desk-text-secondary)]">
-            AR
+            {session?.initials}
           </div>
           <div className="leading-4">
-            <div className="text-[13px]">Alex Rivera</div>
+            <div className="text-[13px]">{session?.displayName}</div>
             <div className="text-xs text-[var(--desk-text-muted)]">
-              Kierownik projektu · użytkownik demo
+              {session?.role} · użytkownik demo
             </div>
           </div>
         </div>
@@ -245,6 +257,14 @@ export function DesktopApp() {
           >
             <RotateCcw className="h-4 w-4" strokeWidth={1.5} />
             Resetuj demo
+          </button>
+          <button
+            type="button"
+            onClick={() => setConfirmLogout(true)}
+            className="inline-flex h-8 items-center gap-2 rounded-lg px-3 text-[13px] text-[var(--desk-text-secondary)] transition-colors duration-150 hover:bg-[var(--desk-raised)] hover:text-[var(--desk-text)]"
+          >
+            <LogOut className="h-4 w-4" strokeWidth={1.5} />
+            Wyloguj
           </button>
           <div className="text-right font-mono leading-4 tabular-nums">
             <div className="text-[13px]">{clock.time}</div>
@@ -264,6 +284,15 @@ export function DesktopApp() {
         confirmLabel="Resetuj demo"
         onCancel={() => setConfirmReset(false)}
         onConfirm={handleReset}
+      />
+      <ConfirmDialog
+        open={confirmLogout}
+        tone="primary"
+        title="Wylogować się?"
+        message="Symulacja zostanie zakończona, a otwarte okna aplikacji stracą dostęp. Dokumenty i arkusze pozostaną zapisane w tej przeglądarce."
+        confirmLabel="Wyloguj"
+        onCancel={() => setConfirmLogout(false)}
+        onConfirm={handleLogout}
       />
     </div>
   )

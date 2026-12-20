@@ -3,8 +3,9 @@ import { useEffect } from 'react'
 interface ConfirmDialogProps {
   open: boolean
   title: string
-  message: string
+  message: React.ReactNode
   confirmLabel?: string
+  tone?: 'danger' | 'primary'
   onConfirm: () => void
   onCancel: () => void
 }
@@ -14,6 +15,7 @@ export function ConfirmDialog({
   title,
   message,
   confirmLabel = 'Potwierdź',
+  tone = 'danger',
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
@@ -43,9 +45,9 @@ export function ConfirmDialog({
         <h2 id="confirm-title" className="text-base font-medium">
           {title}
         </h2>
-        <p className="mt-2 text-sm leading-5 text-[var(--text-secondary)]">
-          {message}
-        </p>
+        <div className="mt-2 space-y-2 text-sm leading-5 text-[var(--text-secondary)]">
+          {typeof message === 'string' ? <p>{message}</p> : message}
+        </div>
         <div className="mt-5 flex justify-end gap-2">
           <button
             type="button"
@@ -58,7 +60,11 @@ export function ConfirmDialog({
           <button
             type="button"
             onClick={onConfirm}
-            className="h-9 rounded-lg bg-[var(--danger)] px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-[var(--danger-hover)]"
+            className={`h-9 rounded-lg px-4 text-sm font-medium text-white transition-colors duration-150 ${
+              tone === 'primary'
+                ? 'bg-[var(--accent)] hover:bg-[var(--accent-hover)]'
+                : 'bg-[var(--danger)] hover:bg-[var(--danger-hover)]'
+            }`}
           >
             {confirmLabel}
           </button>

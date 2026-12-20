@@ -48,8 +48,21 @@ On every push to `main`, [`.github/workflows/deploy-pages.yml`](.github/workflow
 
 **One-time setup** (repo owner): **Settings → Pages → Build and deployment → Source = GitHub Actions**. After that, merges to `main` publish to the live URL above.
 
+## Demo flow and login
+
+Entering the site goes through a short flow before the desktop:
+
+1. **Login** (`/login`) with the demo account: login `demo`, password `demo2026` (also shown on the login page). The account is hardcoded in `src/services/sessionService.ts` for the demo only; it is not real authentication.
+2. **Instructions** (`/instrukcja`): what the environment is, how windows and saving work, and what each app can do. Shown after every login.
+3. **Simulation selection** (`/symulacje`): **Demo** is available, the other simulations are greyed out as coming soon (`src/data/simulations.ts`).
+4. **Start confirmation** popup: starting a simulation records the start of access time.
+5. **Desktop** (`/pulpit`).
+
+Session and run state live in `localStorage` (`ai-manager-challenge:session`, `ai-manager-challenge:simulation-run`), so app windows opened from the desktop never ask for a login. **Wyloguj** ends the session and the run but keeps documents and sheets; open app windows switch to a "session ended" notice. **Reset Demo** restores documents and sheets only and keeps the session and the access start time. The run stores `startedAt`, and each simulation has `timeLimitMinutes` (30 for Demo) for a future timer; no timer is shown yet.
+
 ## Features
 
+- Demo login, instructions page and simulation selection before the desktop
 - Virtual desktop with branding, taskbar clock, demo user, and **Reset Demo**
 - Native multi-window apps: File Manager, Documents, Spreadsheet, Activity Log
 - Tiptap editor: bold/italic/strike, headings, lists, undo/redo, rename, save status, autosave, word count
@@ -63,6 +76,9 @@ On every push to `main`, [`.github/workflows/deploy-pages.yml`](.github/workflow
 
 ```
 src/
+  apps/auth/             # Demo login
+  apps/onboarding/       # Instructions page
+  apps/simulations/      # Simulation selection
   apps/desktop/          # Desktop shell
   apps/documents/        # Tiptap document editor
   apps/spreadsheet/      # Univer spreadsheet
@@ -79,7 +95,7 @@ src/
 ## Known limitations
 
 - Frontend-only; data lives in the browser `localStorage`
-- No authentication, collaboration, DOCX / XLSX export, or version history
+- Demo login only (credentials in the bundle, no backend auth); no collaboration, DOCX / XLSX export, or version history
 - Spreadsheet uses the open-source Univer core (no charts, pivots, or Office file conversion)
 - Pop-up blockers may block `window.open()` — allow pop-ups for the demo origin
 - Browsers may open a tab instead of a window; that is acceptable
@@ -92,4 +108,4 @@ Local Cursor can discover [unslop](.cursor/skills/unslop) at `.cursor/skills/uns
 
 ## Future Django integration
 
-Document and spreadsheet I/O is isolated in `src/services/documentService.ts`. A later Django + PostgreSQL backend can replace these localStorage helpers with `fetch`/API calls without rewriting the desktop, editor, spreadsheet, or file manager UI.
+Document and spreadsheet I/O is isolated in `src/services/documentService.ts`, and login and simulation runs in `src/services/sessionService.ts`. A later Django + PostgreSQL backend can replace these localStorage helpers with `fetch`/API calls without rewriting the desktop, editor, spreadsheet, or file manager UI.

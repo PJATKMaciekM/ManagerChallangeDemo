@@ -51,10 +51,48 @@ export type ActivityEventType =
   | 'save_spreadsheet'
   | 'rename_spreadsheet'
   | 'reset_demo'
+  | 'login'
+  | 'logout'
+  | 'start_simulation'
 
 export interface ActivityEvent {
   id: string
   type: ActivityEventType
   label: string
   at: string
+}
+
+export interface Session {
+  username: string
+  displayName: string
+  initials: string
+  role: string
+  loggedInAt: string
+  instructionsAcknowledgedAt: string | null
+}
+
+export type SimulationId =
+  | 'demo'
+  | 'delayed-supplier'
+  | 'difficult-conversation'
+  | 'budget-cut'
+  | 'team-conflict'
+  | 'overloaded-team'
+
+export interface SimulationDefinition {
+  id: SimulationId
+  title: string
+  subtitle: string
+  description: string
+  skills: string[]
+  estimatedMinutes: number
+  /** Future access timer limit, counted from `SimulationRun.startedAt`. */
+  timeLimitMinutes: number
+  available: boolean
+}
+
+export interface SimulationRun {
+  simulationId: SimulationId
+  startedAt: string
+  status: 'active'
 }
