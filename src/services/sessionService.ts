@@ -110,6 +110,24 @@ export function getRemainingMs(run: SimulationRun, now = Date.now()): number | n
   return Math.max(0, limit * 60_000 - getElapsedMs(run, now))
 }
 
+/** True when the run's time limit has elapsed. */
+export function isRunExpired(run: SimulationRun, now = Date.now()): boolean {
+  return getRemainingMs(run, now) === 0
+}
+
+/**
+ * Records that the expiry notice was dismissed for the current run.
+ * Refreshing later will not show the same notice again.
+ */
+export function acknowledgeExpiryNotice(): void {
+  const run = getActiveRun()
+  if (!run || !isRunExpired(run) || run.expiryNoticeShownAt) return
+  writeJson(SIMULATION_RUN_KEY, {
+    ...run,
+    expiryNoticeShownAt: new Date().toISOString(),
+  } satisfies SimulationRun)
+}
+
 /** Same-window changes fire a custom event; other windows get `storage`. */
 export function subscribeToSessionChanges(onChange: () => void): () => void {
   const handleStorage = (event: StorageEvent) => {

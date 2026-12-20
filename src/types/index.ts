@@ -86,7 +86,7 @@ export interface SimulationDefinition {
   description: string
   skills: string[]
   estimatedMinutes: number
-  /** Future access timer limit, counted from `SimulationRun.startedAt`. */
+  /** Access timer limit in minutes, counted from `SimulationRun.startedAt`. */
   timeLimitMinutes: number
   available: boolean
 }
@@ -95,4 +95,6 @@ export interface SimulationRun {
   simulationId: SimulationId
   startedAt: string
   status: 'active'
+  /** Set when the expiry notice has been dismissed for this run. */
+  expiryNoticeShownAt?: string
 }

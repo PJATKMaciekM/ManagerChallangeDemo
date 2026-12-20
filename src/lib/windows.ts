@@ -33,6 +33,14 @@ export function formatDateTime(iso: string): string {
   }
 }
 
+/** Countdown as MM:SS. Minutes may exceed 59 for longer limits. */
+export function formatRemaining(ms: number): string {
+  const totalSeconds = Math.max(0, Math.ceil(ms / 1000))
+  const minutes = Math.floor(totalSeconds / 60)
+  const seconds = totalSeconds % 60
+  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
+}
+
 export function formatClock(date: Date): { time: string; date: string } {
   return {
     time: new Intl.DateTimeFormat('pl-PL', {
