@@ -9,6 +9,10 @@ const TYPE_LABELS: Record<string, string> = {
   create_document: 'Utworzenie dokumentu',
   save_document: 'Zapis dokumentu',
   rename_document: 'Zmiana nazwy',
+  open_spreadsheet: 'Otwarcie arkusza',
+  create_spreadsheet: 'Utworzenie arkusza',
+  save_spreadsheet: 'Zapis arkusza',
+  rename_spreadsheet: 'Zmiana nazwy arkusza',
   reset_demo: 'Resetowanie demo',
 }
 
@@ -31,7 +35,7 @@ export function ActivityLogApp() {
             <h1 className="text-xl font-medium">Dziennik aktywności</h1>
             <p className="mt-1 text-sm text-[var(--text-secondary)]">
               Otwarte aplikacje oraz utworzone, przemianowane lub zapisane dokumenty
-              we wszystkich oknach
+              i arkusze we wszystkich oknach
             </p>
           </div>
           <span className="shrink-0 font-mono text-xs text-[var(--text-muted)] tabular-nums">
