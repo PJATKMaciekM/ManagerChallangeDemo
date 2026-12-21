@@ -23,6 +23,7 @@ import { useSession } from '../../hooks/useSession'
 import { formatClock, formatDateTime, openAppWindow } from '../../lib/windows'
 import { logActivity, resetDemo } from '../../services/documentService'
 import { acknowledgeExpiryNotice, logout } from '../../services/sessionService'
+import { BrandLockup } from '../../components/BrandLockup'
 
 interface DesktopIconProps {
   label: string
@@ -69,7 +70,7 @@ function StatusReportCard({ onOpen }: { onOpen: () => void }) {
         <span className="tabular-nums">{formatDateTime(doc.updatedAt)}</span>
       </div>
 
-      <h2 className="mt-4 font-[family-name:var(--font-serif)] text-2xl leading-tight font-medium">
+      <h2 className="mt-4 font-[family-name:var(--font-display)] text-2xl leading-tight font-medium">
         {doc.title}
       </h2>
       <p className="mt-1 text-sm text-[var(--text-secondary)]">
@@ -175,18 +176,13 @@ export function DesktopApp() {
 
   return (
     <div className="relative flex h-full min-h-screen flex-col bg-[var(--desk)] text-[var(--desk-text)]">
-      <header className="flex items-start justify-between gap-4 px-6 pt-8 md:px-8">
-        <div className="min-w-0">
-          <p className="text-lg leading-none font-medium">AI Manager Challenge</p>
-          <p className="mt-2 text-sm text-[var(--desk-text-secondary)]">
-            Przestrzeń pracy managera · Solution
-          </p>
-        </div>
+      <header className="flex items-center justify-between gap-4 px-6 pt-8 md:px-8">
+        <BrandLockup />
         <div className="flex shrink-0 items-start gap-4">
           {remainingMs !== null ? (
             <SimulationTimer remainingMs={remainingMs} />
           ) : null}
-          <span className="pt-0.5 font-mono text-xs text-[var(--desk-text-muted)]">
+          <span className="rounded-mg bg-[var(--brand-yellow0] px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--desk-deep)]">
             Demo
           </span>
         </div>
