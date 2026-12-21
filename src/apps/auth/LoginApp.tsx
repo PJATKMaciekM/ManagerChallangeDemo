@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { FlowShell } from '../../components/FlowShell'
 import { DEMO_ACCOUNT, login } from '../../services/sessionService'
+import logoFull from '../../assets/logo-solution-full.png'
 
 const inputClass =
   'mt-2 h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-3 text-sm text-[var(--text)] outline-none transition-colors duration-150 placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus-visible:outline-none'
@@ -40,7 +41,12 @@ export function LoginApp() {
             noValidate
             className="rounded-xl bg-[var(--paper)] p-6 text-[var(--text)] shadow-[0_1px_2px_rgba(0,0,0,0.3),0_16px_40px_rgba(0,0,0,0.35)]"
           >
-            <h1 className="font-[family-name:var(--font-serif)] text-2xl leading-tight font-medium">
+            <img
+              src={logoFull}
+              alt="Solution - Solutions of Human Resources"
+              className="mb-5 h-12 w-auto"
+            />
+            <h1 className="font-[family-name:var(--font-display)] text-2xl leading-tight font-medium">
               Zaloguj się
             </h1>
             <p className="mt-1 text-sm text-[var(--text-secondary)]">

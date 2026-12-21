@@ -67,7 +67,7 @@ export function InstructionsApp() {
         <article className="animate-enter w-full max-w-2xl space-y-6 rounded-xl bg-[var(--paper)] p-8 text-[var(--text)] shadow-[0_1px_2px_rgba(0,0,0,0.3),0_16px_40px_rgba(0,0,0,0.35)]">
           <header>
             <p className="font-mono text-xs text-[var(--text-muted)]">Instrukcja</p>
-            <h1 className="mt-3 font-[family-name:var(--font-serif)] text-[28px] leading-tight font-medium">
+            <h1 className="mt-3 font-[family-name:var(--font-display)] text-[28px] leading-tight font-medium">
               Jak działa AI Manager Challenge
             </h1>
             <p className="mt-3 text-sm leading-6 text-[var(--text-secondary)]">

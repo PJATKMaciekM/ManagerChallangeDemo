@@ -1,6 +1,7 @@
 import { LogOut } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { logout } from '../services/sessionService'
+import { BrandLockup } from './BrandLockup'
 
 interface FlowShellProps {
   children: React.ReactNode
@@ -13,13 +14,8 @@ export function FlowShell({ children, showLogout }: FlowShellProps) {
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--desk)] text-[var(--desk-text)]">
-      <header className="flex items-baseline justify-between gap-4 px-8 pt-8">
-        <div>
-          <p className="text-lg leading-none font-medium">AI Manager Challenge</p>
-          <p className="mt-2 text-sm text-[var(--desk-text-secondary)]">
-            Przestrzeń pracy managera · Solution
-          </p>
-        </div>
+      <header className="flex items-center justify-between gap-4 px-8 pt-8">
+        <BrandLockup />
         <div className="flex items-center gap-4">
           {showLogout ? (
             <button
@@ -34,7 +30,9 @@ export function FlowShell({ children, showLogout }: FlowShellProps) {
               Wyloguj
             </button>
           ) : null}
-          <span className="font-mono text-xs text-[var(--desk-text-muted)]">Demo</span>
+          <span className="rounded-mg bg-[var(--brand-yellow0] px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--desk-deep)]">
+            Demo
+          </span>
         </div>
       </header>
       {children}

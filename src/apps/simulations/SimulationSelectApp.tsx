@@ -53,7 +53,7 @@ function SimulationCard({
           {inProgress ? 'W toku' : 'Dostępna'}
         </span>
       </div>
-      <h2 className="mt-3 font-[family-name:var(--font-serif)] text-xl leading-tight font-medium">
+      <h2 className="mt-3 font-[family-name:var(--font-display)] text-xl leading-tight font-medium">
         {simulation.title}
       </h2>
       <p className="mt-2 text-sm leading-5 text-[var(--text-secondary)]">
